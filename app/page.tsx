@@ -14,6 +14,10 @@ import {
   getClientTodayDateISO,
   getMillisecondsUntilMidnight,
   isFutureDate,
+  isJanuary2027Onwards,
+  APP_START_DATE,
+  APP_START_MONTH,
+  MAX_ALLOWED_MONTH,
 } from '@/lib/dateUtils';
 import { checkExpensePermission } from '@/lib/auth';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
@@ -32,6 +36,7 @@ import ExpenseList from '@/components/ExpenseList';
 import CategoryBreakdown from '@/components/CategoryBreakdown';
 import DataExportImport from '@/components/DataExportImport';
 import AuthBar from '@/components/AuthBar';
+import LiveClockBadge from '@/components/LiveClockBadge';
 import {
   WalletCards,
   Plus,
@@ -46,8 +51,13 @@ function ExpenseTrackerApp() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoadingExpenses, setIsLoadingExpenses] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
-  const [selectedMonth, setSelectedMonth] = useState<string>('2026-11');
   const [todayDate, setTodayDate] = useState<string>(() => getClientTodayDateISO());
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => {
+    const m = getClientTodayDateISO().slice(0, 7);
+    if (m < APP_START_MONTH) return APP_START_MONTH;
+    if (m > MAX_ALLOWED_MONTH) return MAX_ALLOWED_MONTH;
+    return m;
+  });
   const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(true);
   const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
@@ -127,10 +137,6 @@ function ExpenseTrackerApp() {
       } else if (data && data.length > 0) {
         setExpenses(data);
         saveStoredExpenses(data);
-        const latest = [...data].sort((a, b) => b.date.localeCompare(a.date))[0];
-        if (latest) {
-          setSelectedMonth(latest.date.slice(0, 7));
-        }
       } else {
         // Cloud table is empty: seed or migrate local data seamlessly
         const localData = loadStoredExpenses();
@@ -141,10 +147,6 @@ function ExpenseTrackerApp() {
             setExpenses(migrated);
             saveStoredExpenses(migrated);
             showToast(`Synchronized ${migrated.length} transactions with Supabase!`);
-            const latest = [...migrated].sort((a, b) => b.date.localeCompare(a.date))[0];
-            if (latest) {
-              setSelectedMonth(latest.date.slice(0, 7));
-            }
           }
           setIsSyncing(false);
         }
@@ -225,14 +227,14 @@ function ExpenseTrackerApp() {
   // Add new expense to Supabase Cloud
   const handleAddExpense = async (newExpData: Omit<Expense, 'id' | 'createdAt'>) => {
     // Strictly block pre-November 1, 2026
-    if (newExpData.date < '2026-11-01') {
+    if (newExpData.date < APP_START_DATE) {
       showToast('Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.', true);
       return;
     }
 
-    // Strictly block December 2026 onwards
-    if (newExpData.date >= '2026-12-01') {
-      showToast('December 2026 onwards is strictly locked. No logging permitted.', true);
+    // Strictly block January 2027 onwards
+    if (isJanuary2027Onwards(newExpData.date)) {
+      showToast('January 2027 onwards is strictly locked (Read-Only). No logging permitted.', true);
       return;
     }
 
@@ -277,13 +279,18 @@ function ExpenseTrackerApp() {
 
   // Update existing expense in Supabase Cloud
   const handleUpdateExpense = async (updated: Expense) => {
-    if (updated.date < '2026-11-01') {
+    if (updated.date < APP_START_DATE) {
       showToast('Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.', true);
       return;
     }
 
-    if (updated.date >= '2026-12-01') {
-      showToast('December 2026 onwards is strictly locked. Editing disabled.', true);
+    if (isJanuary2027Onwards(updated.date)) {
+      showToast('January 2027 onwards is strictly locked (Read-Only). Editing disabled.', true);
+      return;
+    }
+
+    if (isFutureDate(updated.date, todayDate)) {
+      showToast('Rejected: Cannot move expenses to future dates.', true);
       return;
     }
 
@@ -317,8 +324,8 @@ function ExpenseTrackerApp() {
     const target = expenses.find((e) => e.id === id);
     if (!target) return;
 
-    if (target.date >= '2026-12-01') {
-      showToast('December 2026 onwards is strictly locked. Deletion disabled.', true);
+    if (isJanuary2027Onwards(target.date)) {
+      showToast('January 2027 onwards is strictly locked (Read-Only). Deletion disabled.', true);
       return;
     }
 
@@ -418,25 +425,24 @@ function ExpenseTrackerApp() {
     }
   };
 
-  // Calculate unique months available (Strictly starts Nov 1, 2026, strictly capped before December 2026)
+  // Calculate unique months available (Strictly starts Nov 1, 2026, strictly capped at Dec 2026)
   const availableMonths = useMemo(() => {
-    const monthSet = new Set<string>();
-    monthSet.add('2026-11');
+    const monthSet = new Set<string>([APP_START_MONTH, MAX_ALLOWED_MONTH]);
     for (const exp of expenses) {
-      if (exp.date >= '2026-11-01' && exp.date < '2026-12-01') {
+      if (exp.date >= APP_START_DATE && !isJanuary2027Onwards(exp.date)) {
         monthSet.add(exp.date.slice(0, 7));
       }
     }
     return Array.from(monthSet)
-      .filter((m) => m >= '2026-11' && m <= '2026-11')
+      .filter((m) => m >= APP_START_MONTH && m <= MAX_ALLOWED_MONTH)
       .sort()
       .reverse();
   }, [expenses]);
 
   // Aggregate summary for selected month
   const monthSummary = useMemo(() => {
-    return calculateMonthSummary(expenses, selectedMonth);
-  }, [expenses, selectedMonth]);
+    return calculateMonthSummary(expenses, selectedMonth, todayDate);
+  }, [expenses, selectedMonth, todayDate]);
 
   // Prevent SSR flash / hydration discrepancy
   if (!isMounted) {
@@ -471,7 +477,7 @@ function ExpenseTrackerApp() {
         </div>
       )}
 
-      {/* Top Navigation Bar with Supabase Cloud Status */}
+      {/* Top Navigation Bar with Live Real-Time Clock & Supabase Cloud Status */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           {/* Logo & Brand */}
@@ -497,27 +503,36 @@ function ExpenseTrackerApp() {
             </div>
           </div>
 
-          {/* Quick Metrics Glance */}
-          <div className="hidden lg:flex items-center gap-3 text-xs text-zinc-400 font-mono">
-            <div>
-              Today:{' '}
-              <span className="text-zinc-200 font-medium">
-                {formatCurrency(monthSummary.todayTotal)}
-              </span>
-            </div>
-            <span className="text-zinc-700">|</span>
-            <div>
-              Month:{' '}
-              <span className="text-zinc-200 font-medium">
-                {formatCurrency(monthSummary.total)}
-              </span>
+          {/* Center: Live Real-Time Date, Day & Clock (Desktop / Tablet) */}
+          <div className="hidden md:flex items-center gap-3">
+            <LiveClockBadge />
+            <div className="hidden xl:flex items-center gap-3 text-xs text-zinc-400 font-mono">
+              <span className="text-zinc-800">|</span>
+              <div>
+                Today:{' '}
+                <span className="text-zinc-200 font-medium">
+                  {formatCurrency(monthSummary.todayTotal)}
+                </span>
+              </div>
+              <span className="text-zinc-700">·</span>
+              <div>
+                Month:{' '}
+                <span className="text-zinc-200 font-medium">
+                  {formatCurrency(monthSummary.total)}
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Cloud Sync Status Indicator */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <AuthBar />
           </div>
+        </div>
+
+        {/* Mobile Live Clock Sub-strip (visible below md breakpoint) */}
+        <div className="md:hidden border-t border-zinc-800/60 bg-zinc-950/70 px-4 py-1.5 flex items-center justify-center">
+          <LiveClockBadge />
         </div>
       </header>
 
@@ -595,7 +610,7 @@ function ExpenseTrackerApp() {
                     <li>Changes automatically sync across your phone and laptop in real-time.</li>
                     <li>Press <span className="font-mono text-zinc-400">N</span> or <span className="font-mono text-zinc-400">/</span> anywhere to focus the expense logger.</li>
                     <li>Future dates locked (`max={todayDate}`) with automatic midnight rollover.</li>
-                    <li>December 2026 onwards is strictly read-only and locked.</li>
+                    <li>January 2027 onwards is strictly read-only and locked.</li>
                   </ul>
                 </div>
               </div>

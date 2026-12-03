@@ -1,24 +1,28 @@
 /**
  * Date utilities for local date sync, future date locking,
  * midnight rollover detection, and period immutability.
- * 
+ *
  * Strict Application Boundaries:
  * - Begins: November 1, 2026 (2026-11-01)
- * - Maximum Month: November 2026 (2026-11)
- * - Strictly Locked: December 2026 onwards (2026-12)
+ * - Active Months: November 2026 (2026-11) & December 2026 (2026-12)
+ * - Maximum Allowed Date: min(todayISO, 2026-12-31)
+ * - Strictly Locked: January 2027 onwards (2027-01) and any future dates beyond today
  */
 
 export const APP_START_DATE = '2026-11-01';
+export const APP_START_MONTH = '2026-11';
 export const TIME_FEATURE_START_DATE = '2026-11-01';
-export const LOCKED_DECEMBER_ONWARDS = '2026-12';
-export const MAX_ALLOWED_DATE = '2026-11-30';
+export const LOCKED_JANUARY_2027_ONWARDS = '2027-01';
+export const LOCKED_START_DATE = '2027-01-01';
+export const MAX_ALLOWED_MONTH = '2026-12';
+export const MAX_ALLOWED_DATE = '2026-12-31';
 
 /**
  * Returns client's current local date in ISO format (YYYY-MM-DD).
  */
 export function getClientTodayDateISO(): string {
   if (typeof window === 'undefined') {
-    return '2026-11-14';
+    return '2026-12-03';
   }
   try {
     const local = new Date().toLocaleDateString('en-CA');
@@ -30,6 +34,15 @@ export function getClientTodayDateISO(): string {
     const d = String(now.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   }
+}
+
+/**
+ * Returns the maximum selectable/editable date:
+ * min(referenceToday || todayISO, MAX_ALLOWED_DATE)
+ */
+export function getEffectiveMaxDate(referenceToday?: string): string {
+  const today = referenceToday || getClientTodayDateISO();
+  return today <= MAX_ALLOWED_DATE ? today : MAX_ALLOWED_DATE;
 }
 
 /**
@@ -66,26 +79,27 @@ export function formatTimeDisplay(timeStr?: string, timestamp?: number): string 
 
 /**
  * Determines whether the timing feature is active.
- * Enabled for all valid dates from November 1, 2026 onwards.
+ * Enabled for all valid dates from November 1, 2026 through December 31, 2026.
  */
 export function isTimeFeatureEnabled(dateStr: string): boolean {
-  return dateStr >= APP_START_DATE && !isDecemberOnwards(dateStr);
+  return dateStr >= APP_START_DATE && !isJanuary2027Onwards(dateStr);
 }
 
 /**
- * Checks whether a month key (YYYY-MM) or date is December 2026 or later.
- * December 2026 onwards is strictly locked (no typing, no button access).
+ * Checks whether a month key (YYYY-MM) or date is January 2027 or later.
+ * January 2027 onwards is strictly locked (read-only, no typing or edits).
  */
-export function isDecemberOnwards(monthOrDate: string): boolean {
+export function isJanuary2027Onwards(monthOrDate: string): boolean {
   const key = monthOrDate.slice(0, 7);
-  return key >= LOCKED_DECEMBER_ONWARDS;
+  return key >= LOCKED_JANUARY_2027_ONWARDS;
 }
 
 /**
  * Checks if a given date string is in the future relative to today
+ * or falls within January 2027 onwards.
  */
 export function isFutureDate(dateStr: string, referenceToday?: string): boolean {
-  if (isDecemberOnwards(dateStr)) return true;
+  if (isJanuary2027Onwards(dateStr)) return true;
   const today = referenceToday || getClientTodayDateISO();
   return dateStr > today;
 }
@@ -93,11 +107,11 @@ export function isFutureDate(dateStr: string, referenceToday?: string): boolean 
 /**
  * Checks whether an entire month period (YYYY-MM) is locked.
  * - October 2026 and earlier are outside the valid scope (Effective Nov 1, 2026)
- * - December 2026 and future periods are strictly locked and read-only.
+ * - January 2027 and future periods beyond current month are strictly locked and read-only.
  */
 export function isPeriodLocked(monthKey: string, currentMonthKey?: string): boolean {
-  if (monthKey < '2026-11') return true;
-  if (isDecemberOnwards(monthKey)) return true;
+  if (monthKey < APP_START_MONTH) return true;
+  if (isJanuary2027Onwards(monthKey)) return true;
   const current = currentMonthKey || getClientTodayDateISO().slice(0, 7);
   return monthKey > current;
 }
@@ -105,22 +119,22 @@ export function isPeriodLocked(monthKey: string, currentMonthKey?: string): bool
 /**
  * Determines whether a record is editable based on date rules:
  * - Must be on or after November 1, 2026
- * - December 2026 onwards is completely locked
+ * - January 2027 onwards is completely locked
  * - Records cannot have future dates beyond today
  */
 export function isRecordEditable(dateString: string, maxDate?: string): boolean {
   if (dateString < APP_START_DATE) {
     return false;
   }
-  if (isDecemberOnwards(dateString)) {
+  if (isJanuary2027Onwards(dateString)) {
     return false;
   }
-  const today = maxDate || getClientTodayDateISO();
-  if (dateString > today) {
+  const effectiveMax = getEffectiveMaxDate(maxDate);
+  if (dateString > effectiveMax) {
     return false;
   }
   const monthKey = dateString.slice(0, 7);
-  if (isPeriodLocked(monthKey, today.slice(0, 7))) {
+  if (isPeriodLocked(monthKey, effectiveMax.slice(0, 7))) {
     return false;
   }
   return true;

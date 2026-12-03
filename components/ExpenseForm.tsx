@@ -19,10 +19,12 @@ import {
 } from '@/lib/validation';
 import {
   getClientTodayDateISO,
+  getEffectiveMaxDate,
   getMillisecondsUntilMidnight,
   getCurrentTimeHHMM,
   formatTimeDisplay,
-  isDecemberOnwards,
+  isJanuary2027Onwards,
+  APP_START_DATE,
 } from '@/lib/dateUtils';
 import {
   Plus,
@@ -50,18 +52,18 @@ export default function ExpenseForm({
   onAddExpense,
   onInstantToast,
   currentDateISO,
-  selectedMonth = '2026-11',
+  selectedMonth = '2026-12',
   isOpen = true,
   onToggleOpen,
 }: ExpenseFormProps) {
-  const isMonthLocked = isDecemberOnwards(selectedMonth);
+  const isMonthLocked = isJanuary2027Onwards(selectedMonth);
   const activeDate = currentDateISO || getClientTodayDateISO();
-  const effectiveMaxDate = activeDate < '2026-11-30' ? activeDate : '2026-11-30';
+  const effectiveMaxDate = getEffectiveMaxDate(activeDate);
 
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<Category>('Food');
-  const [date, setDate] = useState<string>(currentDateISO || '2026-11-14');
+  const [date, setDate] = useState<string>(() => getEffectiveMaxDate(currentDateISO));
   const [time, setTime] = useState<string>(() => getCurrentTimeHHMM());
   const [currentLocalTime, setCurrentLocalTime] = useState<string>(() => getCurrentTimeHHMM());
   const [presets, setPresets] = useState<PresetExpense[]>(() => {
@@ -108,7 +110,7 @@ export default function ExpenseForm({
       const ms = getMillisecondsUntilMidnight();
       timerId = setTimeout(() => {
         const newToday = getClientTodayDateISO();
-        setDate(newToday);
+        setDate(getEffectiveMaxDate(newToday));
         setTime(getCurrentTimeHHMM());
         scheduleMidnightRollover();
       }, ms);
@@ -184,17 +186,17 @@ export default function ExpenseForm({
     setIsManagingPresets(false);
   };
 
-  // Submit main form with strict validation and December lock check
+  // Submit main form with strict validation and January 2027 lock check
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isMonthLocked || isDecemberOnwards(date)) {
+    if (isMonthLocked || isJanuary2027Onwards(date)) {
       if (onInstantToast) {
-        onInstantToast('December 2026 onwards is strictly locked. No logging permitted.');
+        onInstantToast('January 2027 onwards is strictly locked. No logging permitted.');
       }
       return;
     }
 
-    if (date < '2026-11-01') {
+    if (date < APP_START_DATE) {
       if (onInstantToast) {
         onInstantToast('Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.');
       }
@@ -208,7 +210,7 @@ export default function ExpenseForm({
     }
 
     onAddExpense({
-      date: date || activeDate,
+      date: date || effectiveMaxDate,
       time: time || getCurrentTimeHHMM(),
       description: validation.sanitizedDescription,
       category,
@@ -232,13 +234,13 @@ export default function ExpenseForm({
   const handlePresetClick = (preset: PresetExpense) => {
     if (isMonthLocked) {
       if (onInstantToast) {
-        onInstantToast('December 2026 onwards is strictly locked. Button access disabled.');
+        onInstantToast('January 2027 onwards is strictly locked. Button access disabled.');
       }
       return;
     }
 
     onAddExpense({
-      date: activeDate,
+      date: effectiveMaxDate,
       time: getCurrentTimeHHMM(),
       description: preset.description,
       category: preset.category,
@@ -286,12 +288,12 @@ export default function ExpenseForm({
         ? 'bg-zinc-950/80 border-amber-500/20 opacity-70'
         : 'bg-zinc-900/80 border-zinc-800'
     }`}>
-      {/* December 2026 Strict Lockdown Notice */}
+      {/* January 2027 Strict Lockdown Notice */}
       {isMonthLocked && (
         <div className="mb-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-xs text-amber-300">
           <Lock className="w-4 h-4 text-amber-400 shrink-0" />
           <span className="font-medium">
-            December 2026 onwards is strictly locked. You are not allowed to type anything or access any buttons in this period.
+            January 2027 onwards is strictly locked (Read-Only). You are not allowed to type anything or access any buttons in this period.
           </span>
         </div>
       )}
@@ -640,7 +642,7 @@ export default function ExpenseForm({
             ) : isMonthLocked ? (
               <>
                 <Lock className="w-4 h-4 text-zinc-500" />
-                <span>December 2026 Onwards Locked</span>
+                <span>January 2027 Onwards Locked</span>
               </>
             ) : (
               <>

@@ -7,6 +7,7 @@ import {
   CATEGORY_CONFIG,
   formatCurrency,
   formatRelativeDate,
+  getCustomWeekForDate,
   roundCurrency,
 } from '@/lib/utils';
 import {
@@ -18,10 +19,12 @@ import {
 import {
   isRecordEditable,
   getClientTodayDateISO,
+  getEffectiveMaxDate,
   isTimeFeatureEnabled,
   formatTimeDisplay,
   getCurrentTimeHHMM,
-  isDecemberOnwards,
+  isJanuary2027Onwards,
+  APP_START_DATE,
 } from '@/lib/dateUtils';
 import { useAuth, checkExpensePermission } from '@/lib/permissions';
 import {
@@ -61,7 +64,8 @@ export default function ExpenseList({
 }: ExpenseListProps) {
   const { currentUser } = useAuth();
   const todayISO = currentDateISO || getClientTodayDateISO();
-  const isMonthLocked = isDecemberOnwards(selectedMonth);
+  const effectiveMaxDate = getEffectiveMaxDate(todayISO);
+  const isMonthLocked = isJanuary2027Onwards(selectedMonth);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
@@ -104,7 +108,7 @@ export default function ExpenseList({
   const filteredExpenses = useMemo(() => {
     return expenses.filter((item) => {
       // Strictly omit any pre-November 1 rows (Effective Nov 1, 2026)
-      if (item.date < '2026-11-01') {
+      if (item.date < APP_START_DATE) {
         return false;
       }
 
@@ -253,8 +257,8 @@ export default function ExpenseList({
 
   // Start Inline Editing
   const handleStartInlineEdit = (item: Expense) => {
-    if (isDecemberOnwards(item.date) || isMonthLocked) {
-      if (onToast) onToast('December 2026 onwards is strictly locked. Editing disabled.');
+    if (isJanuary2027Onwards(item.date) || isMonthLocked) {
+      if (onToast) onToast('January 2027 onwards is strictly locked (Read-Only). Editing disabled.');
       return;
     }
 
@@ -325,8 +329,8 @@ export default function ExpenseList({
 
   // Prompt Delete
   const handlePromptDelete = (item: Expense) => {
-    if (isDecemberOnwards(item.date) || isMonthLocked) {
-      if (onToast) onToast('December 2026 onwards is strictly locked. Deletion disabled.');
+    if (isJanuary2027Onwards(item.date) || isMonthLocked) {
+      if (onToast) onToast('January 2027 onwards is strictly locked (Read-Only). Deletion disabled.');
       return;
     }
 
@@ -347,12 +351,12 @@ export default function ExpenseList({
 
   return (
     <section className="space-y-4">
-      {/* December 2026 Onwards Strict Lock Banner */}
+      {/* January 2027 Onwards Strict Lock Banner */}
       {isMonthLocked && (
         <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2.5 text-xs text-amber-300">
           <Lock className="w-4 h-4 shrink-0 text-amber-400" />
           <span className="font-medium">
-            December 2026 onwards is strictly locked. You are not allowed to type anything or access any action buttons in this period.
+            January 2027 onwards is strictly locked (Read-Only). You are not allowed to type anything or access any action buttons in this period.
           </span>
         </div>
       )}
@@ -473,24 +477,30 @@ export default function ExpenseList({
         <div className="space-y-4">
           {groupedByDate.map((group) => {
             const { label, subLabel } = formatRelativeDate(group.date);
-            const isGroupLocked = isDecemberOnwards(group.date) || !isRecordEditable(group.date, todayISO);
+            const isGroupLocked = isJanuary2027Onwards(group.date) || !isRecordEditable(group.date, todayISO);
             const timeFeatureActive = isTimeFeatureEnabled(group.date);
+            const customWeek = getCustomWeekForDate(group.date);
 
             return (
               <div key={group.date} className="space-y-1.5">
                 {/* Date Group Header */}
-                <div className="flex items-center justify-between px-2 pt-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 px-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold text-zinc-200 tracking-wide">
                       {label}
                     </span>
                     <span className="text-[11px] text-zinc-500 font-mono">
                       {subLabel}
                     </span>
+                    {customWeek && (
+                      <span className="inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-400 border border-zinc-700/60">
+                        {customWeek.label}
+                      </span>
+                    )}
                     {isGroupLocked && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
                         <Lock className="w-2.5 h-2.5" />
-                        <span>Locked Period</span>
+                        <span>Read-Only / Locked</span>
                       </span>
                     )}
                   </div>
@@ -571,7 +581,7 @@ export default function ExpenseList({
                           {/* Line 2: Edit Category, Date & Time */}
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
                             {/* Edit Category */}
-                            <div className={timeFeatureActive ? 'sm:col-span-4' : 'sm:col-span-6'}>
+                            <div className="sm:col-span-4">
                               <select
                                 value={editCategory}
                                 onChange={(e) => setEditCategory(e.target.value as Category)}
@@ -590,7 +600,7 @@ export default function ExpenseList({
                               <input
                                 type="date"
                                 min="2026-11-01"
-                                max={todayISO < '2026-11-30' ? todayISO : '2026-11-30'}
+                                max={effectiveMaxDate}
                                 value={editDate}
                                 onChange={(e) => setEditDate(e.target.value)}
                                 className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-zinc-500 cursor-pointer"
@@ -705,7 +715,7 @@ export default function ExpenseList({
                             {formatCurrency(item.amount)}
                           </div>
 
-                          {/* Action Buttons: Disabled & Locked on December 2026 onwards */}
+                          {/* Action Buttons: Disabled & Locked on January 2027 onwards */}
                           {!isMonthLocked && (
                             <div className="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                               {permEdit.allowed && !isGroupLocked ? (
@@ -740,7 +750,7 @@ export default function ExpenseList({
                           )}
 
                           {isMonthLocked && (
-                            <span title="December 2026 onwards locked" className="text-zinc-600 p-1">
+                            <span title="January 2027 onwards locked (Read-Only)" className="text-zinc-600 p-1">
                               <Lock className="w-3.5 h-3.5" />
                             </span>
                           )}

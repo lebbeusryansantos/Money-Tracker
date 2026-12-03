@@ -1,12 +1,18 @@
 import { Category } from './types';
 import { CATEGORIES } from './utils';
-import { formatTimeDisplay, getCurrentTimeHHMM, getClientTodayDateISO } from './dateUtils';
+import {
+  formatTimeDisplay,
+  getCurrentTimeHHMM,
+  getClientTodayDateISO,
+  APP_START_DATE,
+  MAX_ALLOWED_DATE,
+  LOCKED_START_DATE,
+} from './dateUtils';
 
 export const MAX_SINGLE_EXPENSE_AMOUNT = 1_000_000.0;
 export const MIN_DESCRIPTION_LENGTH = 3;
 export const MAX_DESCRIPTION_LENGTH = 60;
-export const APP_START_DATE = '2026-11-01';
-export const MAX_ALLOWED_DATE = '2026-11-30';
+export { APP_START_DATE, MAX_ALLOWED_DATE };
 
 /**
  * Sanitizes input text to prevent XSS / script injection.
@@ -122,8 +128,8 @@ export function validateCategory(raw: string): { isValid: boolean; error?: strin
 /**
  * Validates date format and enforces:
  * - Strictly beginning on November 1, 2026 (2026-11-01)
+ * - Strictly locked January 2027 onwards (2027-01-01+)
  * - Rejects future dates beyond today/maxDate
- * - Strictly locked December 2026 onwards
  */
 export function validateDate(
   raw: string,
@@ -144,11 +150,11 @@ export function validateDate(
     };
   }
 
-  // Strict December 2026 onwards lock
-  if (raw >= '2026-12-01') {
+  // Strict January 2027 onwards lock
+  if (raw >= LOCKED_START_DATE) {
     return {
       isValid: false,
-      error: 'December 2026 onwards is strictly locked. No logging or modifications allowed.',
+      error: 'January 2027 onwards is strictly locked. No logging or modifications allowed.',
     };
   }
 

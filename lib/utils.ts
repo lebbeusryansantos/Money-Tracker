@@ -404,15 +404,130 @@ export function getDaysInMonth(monthKey: string): number {
   return new Date(year, month, 0).getDate();
 }
 
+export interface CustomWeekDefinition {
+  weekIndex: number;
+  label: string;
+  startDate: string;
+  endDate: string;
+  dateRange: string;
+  monthGroup: '2026-11' | '2026-12';
+}
+
+export const CUSTOM_WEEKS_SCHEDULE: CustomWeekDefinition[] = [
+  // November 2026 Weeks (Nov 1 – Nov 29)
+  {
+    weekIndex: 1,
+    label: 'Week 1',
+    startDate: '2026-11-01',
+    endDate: '2026-11-01',
+    dateRange: 'Nov 1 (Sun)',
+    monthGroup: '2026-11',
+  },
+  {
+    weekIndex: 2,
+    label: 'Week 2',
+    startDate: '2026-11-02',
+    endDate: '2026-11-08',
+    dateRange: 'Nov 2 – Nov 8',
+    monthGroup: '2026-11',
+  },
+  {
+    weekIndex: 3,
+    label: 'Week 3',
+    startDate: '2026-11-09',
+    endDate: '2026-11-15',
+    dateRange: 'Nov 9 – Nov 15',
+    monthGroup: '2026-11',
+  },
+  {
+    weekIndex: 4,
+    label: 'Week 4',
+    startDate: '2026-11-16',
+    endDate: '2026-11-22',
+    dateRange: 'Nov 16 – Nov 22',
+    monthGroup: '2026-11',
+  },
+  {
+    weekIndex: 5,
+    label: 'Week 5',
+    startDate: '2026-11-23',
+    endDate: '2026-11-29',
+    dateRange: 'Nov 23 – Nov 29',
+    monthGroup: '2026-11',
+  },
+  // December / College Term Weeks (Nov 30 – Dec 31)
+  {
+    weekIndex: 6,
+    label: 'Week 6 / 11 (College)',
+    startDate: '2026-11-30',
+    endDate: '2026-12-05',
+    dateRange: 'Nov 30 – Dec 5',
+    monthGroup: '2026-12',
+  },
+  {
+    weekIndex: 7,
+    label: 'Week 7 (College)',
+    startDate: '2026-12-06',
+    endDate: '2026-12-12',
+    dateRange: 'Dec 6 – Dec 12',
+    monthGroup: '2026-12',
+  },
+  {
+    weekIndex: 8,
+    label: 'Week 8 (College)',
+    startDate: '2026-12-13',
+    endDate: '2026-12-19',
+    dateRange: 'Dec 13 – Dec 19',
+    monthGroup: '2026-12',
+  },
+  {
+    weekIndex: 9,
+    label: 'Week 9 (College)',
+    startDate: '2026-12-20',
+    endDate: '2026-12-26',
+    dateRange: 'Dec 20 – Dec 26',
+    monthGroup: '2026-12',
+  },
+  {
+    weekIndex: 10,
+    label: 'Week 10 (College)',
+    startDate: '2026-12-27',
+    endDate: '2026-12-31',
+    dateRange: 'Dec 27 – Dec 31',
+    monthGroup: '2026-12',
+  },
+];
+
 /**
- * Returns dynamic Monday-to-Sunday weekly intervals for a given month (YYYY-MM)
+ * Finds the custom college/calendar week definition for a given ISO date (YYYY-MM-DD).
+ */
+export function getCustomWeekForDate(dateStr: string): CustomWeekDefinition | undefined {
+  return CUSTOM_WEEKS_SCHEDULE.find(
+    (w) => dateStr >= w.startDate && dateStr <= w.endDate
+  );
+}
+
+/**
+ * Returns weekly intervals for a given month (YYYY-MM).
+ * Uses custom schedule definitions for November 2026 & December 2026 (College Term).
  */
 export function getMonthWeeks(monthKey: string): {
   weekIndex: number;
+  label: string;
   startDate: string;
   endDate: string;
   dateRange: string;
 }[] {
+  if (monthKey === '2026-11' || monthKey === '2026-12') {
+    return CUSTOM_WEEKS_SCHEDULE.filter((w) => w.monthGroup === monthKey).map((w) => ({
+      weekIndex: w.weekIndex,
+      label: w.label,
+      startDate: w.startDate,
+      endDate: w.endDate,
+      dateRange: w.dateRange,
+    }));
+  }
+
   const [year, month] = monthKey.split('-').map(Number);
   const totalDays = new Date(year, month, 0).getDate();
   const weeks = [];
@@ -422,11 +537,7 @@ export function getMonthWeeks(monthKey: string): {
 
   while (currentStart <= totalDays) {
     const startDateObj = new Date(year, month - 1, currentStart);
-    // Day of week: 0 = Sun, 1 = Mon, ..., 6 = Sat
     const dayOfWeek = startDateObj.getDay();
-    // Monday-based week: distance to upcoming Sunday (0)
-    // If dayOfWeek is Sunday (0), distance to Sunday is 0 days
-    // If dayOfWeek is Monday (1), distance to Sunday is 6 days
     const daysUntilSunday = (7 - dayOfWeek) % 7;
     const currentEnd = Math.min(currentStart + daysUntilSunday, totalDays);
 
@@ -439,15 +550,14 @@ export function getMonthWeeks(monthKey: string): {
     const startMonth = startObj.toLocaleDateString('en-US', { month: 'short' });
     const endMonth = endObj.toLocaleDateString('en-US', { month: 'short' });
 
-    let dateRange = '';
-    if (startMonth === endMonth) {
-      dateRange = `${startMonth} ${currentStart} – ${currentEnd}`;
-    } else {
-      dateRange = `${startMonth} ${currentStart} – ${endMonth} ${currentEnd}`;
-    }
+    const dateRange =
+      startMonth === endMonth
+        ? `${startMonth} ${currentStart} – ${currentEnd}`
+        : `${startMonth} ${currentStart} – ${endMonth} ${currentEnd}`;
 
     weeks.push({
       weekIndex,
+      label: `Week ${weekIndex}`,
       startDate: startStr,
       endDate: endStr,
       dateRange,
@@ -463,9 +573,13 @@ export function getMonthWeeks(monthKey: string): {
 /**
  * Aggregates all expenses for a specified month
  */
-export function calculateMonthSummary(expenses: Expense[], monthKey: string): MonthSummary {
+export function calculateMonthSummary(
+  expenses: Expense[],
+  monthKey: string,
+  referenceToday?: string
+): MonthSummary {
   const monthExpenses = expenses.filter((e) => e.date.startsWith(monthKey));
-  const todayStr = getTodayDateString();
+  const todayStr = referenceToday || getTodayDateString();
 
   // Monthly total
   let totalRaw = 0;
@@ -480,13 +594,16 @@ export function calculateMonthSummary(expenses: Expense[], monthKey: string): Mo
     Other: { total: 0, count: 0 },
   };
 
-  for (const exp of monthExpenses) {
-    totalRaw += exp.amount;
-    activeDaysSet.add(exp.date);
-
+  // Today's Spend computed across all expenses so it stays accurate regardless of viewed month
+  for (const exp of expenses) {
     if (exp.date === todayStr) {
       todayTotalRaw += exp.amount;
     }
+  }
+
+  for (const exp of monthExpenses) {
+    totalRaw += exp.amount;
+    activeDaysSet.add(exp.date);
 
     if (categoryTotals[exp.category]) {
       categoryTotals[exp.category].total += exp.amount;
@@ -515,19 +632,20 @@ export function calculateMonthSummary(expenses: Expense[], monthKey: string): Mo
   const divisor = activeDaysCount > 0 ? activeDaysCount : Math.max(1, daysElapsed);
   const dailyAverage = roundCurrency(total / divisor);
 
-  // Weekly subtotals calculation
+  // Weekly subtotals calculation — filters across ALL expenses so cross-month weeks
+  // like Week 6 / 11 (College) (2026-11-30 to 2026-12-05) aggregate accurately.
   const calendarWeeks = getMonthWeeks(monthKey);
   const weeklySubtotals: WeeklySubtotal[] = calendarWeeks.map((w) => {
-    const weekExpenses = monthExpenses.filter(
+    const weekExpenses = expenses.filter(
       (e) => e.date >= w.startDate && e.date <= w.endDate
     );
     const weekSum = weekExpenses.reduce((acc, curr) => acc + curr.amount, 0);
     const roundedWeekTotal = roundCurrency(weekSum);
-    const percentage = total > 0 ? roundCurrency((roundedWeekTotal / total) * 100) : 0;
+    const percentage = total > 0 ? Math.min(100, roundCurrency((roundedWeekTotal / total) * 100)) : 0;
 
     return {
       weekIndex: w.weekIndex,
-      label: `Week ${w.weekIndex}`,
+      label: w.label,
       dateRange: w.dateRange,
       startDate: w.startDate,
       endDate: w.endDate,
@@ -550,8 +668,8 @@ export function calculateMonthSummary(expenses: Expense[], monthKey: string): Mo
     };
   }).sort((a, b) => b.total - a.total);
 
-  const isFuture = monthKey > currentMonthKey;
-  const isLocked = isFuture;
+  const isFuture = monthKey > currentMonthKey || monthKey >= '2027-01';
+  const isLocked = isFuture || monthKey < '2026-11';
 
   return {
     monthKey,
@@ -650,7 +768,7 @@ export function parseCSV(csvText: string): Expense[] {
       const amountStr = tokens[3].replace(/[₱,$\s]/g, '');
       const amount = parseFloat(amountStr);
 
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '2026-11-01' || date >= '2026-12-01') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '2026-11-01' || date >= '2027-01-01') {
         continue; // skip invalid or out-of-period date
       }
 
@@ -696,7 +814,7 @@ export function parseJSON(jsonText: string): Expense[] {
       typeof item.description === 'string' &&
       typeof item.date === 'string' &&
       item.date >= '2026-11-01' &&
-      item.date < '2026-12-01' &&
+      item.date < '2027-01-01' &&
       typeof item.amount === 'number' &&
       item.amount > 0
     ) {

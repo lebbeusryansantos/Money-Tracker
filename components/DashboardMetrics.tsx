@@ -4,6 +4,11 @@ import React from 'react';
 import { MonthSummary, WeeklySubtotal } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import {
+  isJanuary2027Onwards,
+  APP_START_MONTH,
+  MAX_ALLOWED_MONTH,
+} from '@/lib/dateUtils';
+import {
   ChevronLeft,
   ChevronRight,
   Calendar,
@@ -29,48 +34,69 @@ export default function DashboardMetrics({
   selectedMonth,
   onSelectMonth,
   availableMonths,
-  todayDate = '2026-11-14',
+  todayDate = '2026-12-03',
 }: DashboardMetricsProps) {
   // Navigation
   const currentIndex = availableMonths.indexOf(selectedMonth);
-  const hasPrevious = currentIndex < availableMonths.length - 1;
+  const hasPrevious = currentIndex >= 0 && currentIndex < availableMonths.length - 1;
   const hasNext = currentIndex > 0;
 
-  const isAtStartMonth = selectedMonth <= '2026-11';
+  const isAtStartMonth = selectedMonth <= APP_START_MONTH;
+  const isAtMaxMonth = selectedMonth >= MAX_ALLOWED_MONTH;
 
   const goToPrevMonth = () => {
-    if (selectedMonth <= '2026-11') return;
+    if (selectedMonth <= APP_START_MONTH) return;
     if (hasPrevious) {
       const prevCandidate = availableMonths[currentIndex + 1];
-      if (prevCandidate < '2026-11') return;
+      if (prevCandidate < APP_START_MONTH) return;
       onSelectMonth(prevCandidate);
+    } else {
+      const [y, m] = selectedMonth.split('-').map(Number);
+      const prevDate = new Date(y, m - 2, 1);
+      const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+      if (prevKey < APP_START_MONTH) return;
+      onSelectMonth(prevKey);
     }
   };
 
   const goToNextMonth = () => {
+    if (selectedMonth >= MAX_ALLOWED_MONTH) return;
     if (hasNext) {
       const nextCandidate = availableMonths[currentIndex - 1];
-      if (nextCandidate >= '2026-12') return;
+      if (isJanuary2027Onwards(nextCandidate)) return;
       onSelectMonth(nextCandidate);
     } else {
-      // Cap strictly before December 2026
+      // Strictly cap before January 2027
       const [y, m] = selectedMonth.split('-').map(Number);
       const nextDate = new Date(y, m, 1);
       const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-      if (nextKey >= '2026-12') return;
+      if (isJanuary2027Onwards(nextKey)) return;
       onSelectMonth(nextKey);
     }
   };
 
   const currentMonthKey = todayDate.slice(0, 7);
-  const isCurrentMonth = selectedMonth === currentMonthKey;
-  const isDecLocked = selectedMonth >= '2026-12';
+  const effectiveCurrentMonthKey =
+    currentMonthKey > MAX_ALLOWED_MONTH
+      ? MAX_ALLOWED_MONTH
+      : currentMonthKey < APP_START_MONTH
+      ? APP_START_MONTH
+      : currentMonthKey;
+  const isCurrentMonth = selectedMonth === effectiveCurrentMonthKey;
+  const isJan2027Locked = isJanuary2027Onwards(selectedMonth);
 
   // Maximum weekly total for relative bar scaling
   const maxWeeklyTotal = Math.max(
     ...summary.weeklySubtotals.map((w) => w.total),
     1
   );
+
+  const weeklySubtitle =
+    selectedMonth === '2026-12'
+      ? 'College Term Weeks (Nov 30 – Dec 31)'
+      : selectedMonth === '2026-11'
+      ? 'Nov 1 – Nov 29 (Mon – Sun)'
+      : 'Weekly Intervals';
 
   return (
     <section className="space-y-4">
@@ -83,16 +109,16 @@ export default function DashboardMetrics({
               <span>{summary.label}</span>
             </div>
 
-            {(isDecLocked || summary.isLocked || selectedMonth > currentMonthKey) && (
+            {(isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey) && (
               <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
                 <Lock className="w-3 h-3" />
-                <span>{isDecLocked ? 'Strictly Locked Period' : 'Read-Only Period'}</span>
+                <span>{isJan2027Locked ? 'Read-Only / Locked' : 'Read-Only Period'}</span>
               </span>
             )}
 
             {!isCurrentMonth && (
               <button
-                onClick={() => onSelectMonth(currentMonthKey)}
+                onClick={() => onSelectMonth(effectiveCurrentMonthKey)}
                 className="text-xs px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer"
               >
                 Current Month
@@ -100,7 +126,7 @@ export default function DashboardMetrics({
             )}
           </div>
 
-          {/* Month Selector Buttons - Strictly disables navigation to October 2026 or earlier */}
+          {/* Month Selector Buttons - Strictly enforces Nov 2026 – Dec 2026 window */}
           <div className="flex items-center gap-1">
             <button
               onClick={goToPrevMonth}
@@ -113,7 +139,8 @@ export default function DashboardMetrics({
             </button>
             <button
               onClick={goToNextMonth}
-              disabled={selectedMonth >= '2026-11' || isDecLocked}
+              disabled={isAtMaxMonth || isJan2027Locked}
+              title={isAtMaxMonth ? 'January 2027 onwards is strictly locked' : 'Next month'}
               aria-label="Next month"
               className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
@@ -225,7 +252,7 @@ export default function DashboardMetrics({
               Calendar Weekly Subtotals
             </h3>
           </div>
-          <span className="text-xs text-zinc-500">Monday – Sunday Intervals</span>
+          <span className="text-xs text-zinc-500">{weeklySubtitle}</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
