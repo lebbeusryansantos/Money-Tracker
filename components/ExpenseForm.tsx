@@ -7,7 +7,6 @@ import {
   CATEGORY_CONFIG,
   DEFAULT_PRESETS,
   roundCurrency,
-  formatCurrency,
   PRESETS_STORAGE_KEY,
 } from '@/lib/utils';
 import {
@@ -217,10 +216,6 @@ export default function ExpenseForm({
       amount: validation.parsedAmount,
     });
 
-    if (onInstantToast) {
-      onInstantToast(`Expense logged (${formatCurrency(validation.parsedAmount)})`);
-    }
-
     setDescription('');
     setAmount('');
     setTouched({ description: false, amount: false, date: false, time: false });
@@ -246,10 +241,6 @@ export default function ExpenseForm({
       category: preset.category,
       amount: preset.amount,
     });
-
-    if (onInstantToast) {
-      onInstantToast(`Logged ${formatCurrency(preset.amount)} for "${preset.description}"`);
-    }
 
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);

@@ -1,9 +1,27 @@
 import { supabase } from './supabase';
 import { Expense, SupabaseExpenseRow, expenseToRow, rowToExpense } from './types';
 
+export interface ServiceError extends Error {
+  code?: string;
+}
+
 export interface ServiceResult<T> {
   data: T | null;
-  error: Error | null;
+  error: ServiceError | null;
+}
+
+function toServiceError(err: unknown): ServiceError {
+  if (err instanceof Error) {
+    return err as ServiceError;
+  }
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const e = new Error(String((err as { message?: unknown }).message || 'Unknown error')) as ServiceError;
+    if ('code' in err && (err as { code?: unknown }).code) {
+      e.code = String((err as { code?: unknown }).code);
+    }
+    return e;
+  }
+  return new Error(String(err));
 }
 
 /**
@@ -18,13 +36,13 @@ export async function fetchCloudExpenses(): Promise<ServiceResult<Expense[]>> {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     const expenses: Expense[] = (data as SupabaseExpenseRow[]).map(rowToExpense);
     return { data: expenses, error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 
@@ -46,12 +64,12 @@ export async function createExpenseInCloud(
       .single();
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     return { data: rowToExpense(data as SupabaseExpenseRow), error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 
@@ -77,12 +95,12 @@ export async function updateExpenseInCloud(
       .single();
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     return { data: rowToExpense(data as SupabaseExpenseRow), error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 
@@ -99,12 +117,12 @@ export async function deleteExpenseFromCloud(
       .eq('id', id);
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     return { data: true, error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 
@@ -127,13 +145,13 @@ export async function bulkInsertExpensesInCloud(
       .select();
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     const inserted: Expense[] = (data as SupabaseExpenseRow[]).map(rowToExpense);
     return { data: inserted, error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 
@@ -148,12 +166,12 @@ export async function clearAllExpensesInCloud(): Promise<ServiceResult<boolean>>
       .neq('id', '00000000-0000-0000-0000-000000000000');
 
     if (error) {
-      return { data: null, error: new Error(error.message) };
+      return { data: null, error: toServiceError(error) };
     }
 
     return { data: true, error: null };
   } catch (err: unknown) {
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: toServiceError(err) };
   }
 }
 

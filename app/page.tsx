@@ -4,8 +4,6 @@ import React, { useState, useEffect, useMemo, useRef, Suspense, useCallback } fr
 import { Expense } from '@/lib/types';
 import {
   INITIAL_MOCK_DATA,
-  loadStoredExpenses,
-  saveStoredExpenses,
   calculateMonthSummary,
   getMonthKey,
   formatCurrency,
@@ -29,6 +27,20 @@ import {
   bulkInsertExpensesInCloud,
   clearAllExpensesInCloud,
 } from '@/lib/expenseService';
+import {
+  loadCachedExpenses,
+  saveCachedExpenses,
+  loadSyncQueue,
+  enqueueCreate,
+  enqueueUpdate,
+  enqueueDelete,
+  hasPendingCreate,
+  removeQueuedMutation,
+  incrementMutationRetry,
+  clearSyncQueue,
+  applyQueueToExpenses,
+  isNetworkError,
+} from '@/lib/offlineSync';
 import { generateUUID } from '@/lib/types';
 import DashboardMetrics from '@/components/DashboardMetrics';
 import ExpenseForm from '@/components/ExpenseForm';
@@ -43,14 +55,27 @@ import {
   Command,
   CheckCircle2,
   AlertCircle,
+  CloudOff,
   Loader2,
-  RefreshCw,
 } from 'lucide-react';
 
+type ToastVariant = 'success' | 'warning' | 'error';
+
 function ExpenseTrackerApp() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [isLoadingExpenses, setIsLoadingExpenses] = useState<boolean>(true);
+  // Hydrate immediately from offline-first localStorage cache if available
+  const [expenses, setExpenses] = useState<Expense[]>(() => {
+    const cached = loadCachedExpenses();
+    return cached ?? [];
+  });
+  const [isLoadingExpenses, setIsLoadingExpenses] = useState<boolean>(() => {
+    const cached = loadCachedExpenses();
+    return cached === null;
+  });
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [pendingCount, setPendingCount] = useState<number>(() => loadSyncQueue().length);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
   const [todayDate, setTodayDate] = useState<string>(() => getClientTodayDateISO());
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const m = getClientTodayDateISO().slice(0, 7);
@@ -58,12 +83,16 @@ function ExpenseTrackerApp() {
     if (m > MAX_ALLOWED_MONTH) return MAX_ALLOWED_MONTH;
     return m;
   });
-  const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [toastMessage, setToastMessage] = useState<{
+    text: string;
+    variant: ToastVariant;
+  } | null>(null);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(true);
   const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
 
   const formRef = useRef<HTMLDivElement>(null);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isSyncingRef = useRef<boolean>(false);
 
   const isMounted = React.useSyncExternalStore(
     () => () => {},
@@ -97,11 +126,11 @@ function ExpenseTrackerApp() {
   }, []);
 
   // Toast notification helper (auto-dismisses after 3 seconds)
-  const showToast = useCallback((text: string, isError = false) => {
+  const showToast = useCallback((text: string, variant: ToastVariant = 'success') => {
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current);
     }
-    setToastMessage({ text, isError });
+    setToastMessage({ text, variant });
     toastTimeoutRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 3000);
@@ -116,11 +145,25 @@ function ExpenseTrackerApp() {
     }, 60);
   }, []);
 
-  // Fetch expenses from Supabase cloud
+  // Fetch expenses from Supabase cloud in the background, preserving cached & queued state on network failure
   const loadCloudExpenses = useCallback(async () => {
     if (!isSupabaseConfigured()) {
-      const local = loadStoredExpenses();
-      setExpenses(local);
+      const cached = loadCachedExpenses() ?? INITIAL_MOCK_DATA;
+      setExpenses(cached);
+      saveCachedExpenses(cached);
+      setIsLoadingExpenses(false);
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setIsOnline(false);
+      const cached = loadCachedExpenses();
+      if (cached) {
+        setExpenses(cached);
+      } else {
+        setExpenses(INITIAL_MOCK_DATA);
+        saveCachedExpenses(INITIAL_MOCK_DATA);
+      }
       setIsLoadingExpenses(false);
       return;
     }
@@ -129,50 +172,266 @@ function ExpenseTrackerApp() {
       const { data, error } = await fetchCloudExpenses();
 
       if (error) {
-        showToast(`Cloud fetch: ${error.message}`, true);
-        const local = loadStoredExpenses();
-        if (local && local.length > 0) {
-          setExpenses(local);
-        }
-      } else if (data && data.length > 0) {
-        setExpenses(data);
-        saveStoredExpenses(data);
-      } else {
-        // Cloud table is empty: seed or migrate local data seamlessly
-        const localData = loadStoredExpenses();
-        if (localData && localData.length > 0) {
-          setIsSyncing(true);
-          const { data: migrated, error: migError } = await bulkInsertExpensesInCloud(localData);
-          if (!migError && migrated && migrated.length > 0) {
-            setExpenses(migrated);
-            saveStoredExpenses(migrated);
-            showToast(`Synchronized ${migrated.length} transactions with Supabase!`);
+        if (isNetworkError(error)) {
+          setIsOnline(false);
+          // Keep displaying cached expenses without clearing the screen
+          const cached = loadCachedExpenses();
+          if (cached) {
+            setExpenses(cached);
+          } else {
+            setExpenses(INITIAL_MOCK_DATA);
+            saveCachedExpenses(INITIAL_MOCK_DATA);
           }
-          setIsSyncing(false);
+        } else {
+          showToast(`Cloud fetch: ${error.message}`, 'error');
+        }
+      } else if (data) {
+        setIsOnline(true);
+        const currentQueue = loadSyncQueue();
+        if (data.length > 0 || currentQueue.length > 0) {
+          const merged = applyQueueToExpenses(data, currentQueue);
+          setExpenses(merged);
+          saveCachedExpenses(merged);
+          setPendingCount(currentQueue.length);
+        } else {
+          // Cloud table is empty and no pending mutations: seed or migrate local cache seamlessly
+          const cached = loadCachedExpenses();
+          const seedData = cached && cached.length > 0 ? cached : INITIAL_MOCK_DATA;
+          if (seedData.length > 0) {
+            setIsSyncing(true);
+            const { data: migrated, error: migError } = await bulkInsertExpensesInCloud(seedData);
+            if (!migError && migrated && migrated.length > 0) {
+              setExpenses(migrated);
+              saveCachedExpenses(migrated);
+              showToast(`Synchronized ${migrated.length} transactions with Supabase!`, 'success');
+            } else {
+              setExpenses(seedData);
+              saveCachedExpenses(seedData);
+            }
+            setIsSyncing(false);
+          }
         }
       }
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to connect to Supabase database.', true);
-      const local = loadStoredExpenses();
-      if (local && local.length > 0) {
-        setExpenses(local);
+      if (isNetworkError(err)) {
+        setIsOnline(false);
+        const cached = loadCachedExpenses();
+        if (cached) {
+          setExpenses(cached);
+        }
+      } else {
+        showToast(
+          err instanceof Error ? err.message : 'Failed to connect to Supabase database.',
+          'error'
+        );
       }
     } finally {
       setIsLoadingExpenses(false);
     }
   }, [showToast]);
 
-  // Initial load + Real-time Postgres changes subscription across phone and laptop
+  // Flush queued offline mutations sequentially in FIFO order with concurrency lock
+  const flushSyncQueue = useCallback(
+    async (manual = false) => {
+      if (isSyncingRef.current) return;
+      if (!isSupabaseConfigured()) return;
+
+      const currentlyOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+      if (!currentlyOnline) {
+        setIsOnline(false);
+        if (manual) {
+          showToast('Still offline — will auto-sync when online', 'warning');
+        }
+        return;
+      }
+
+      const initialQueue = loadSyncQueue();
+      if (initialQueue.length === 0) {
+        setPendingCount(0);
+        if (manual) {
+          setIsSyncing(true);
+          await loadCloudExpenses();
+          setIsSyncing(false);
+        }
+        return;
+      }
+
+      isSyncingRef.current = true;
+      setIsSyncing(true);
+      let syncedCount = 0;
+
+      try {
+        while (true) {
+          const queue = loadSyncQueue();
+          if (queue.length === 0) break;
+
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            setIsOnline(false);
+            break;
+          }
+
+          const item = queue[0];
+
+          if (item.type === 'CREATE' && item.payload) {
+            const { data: saved, error } = await createExpenseInCloud(item.payload);
+            if (error) {
+              if (isNetworkError(error)) {
+                incrementMutationRetry(item.queueId);
+                setIsOnline(false);
+                break;
+              }
+              // Non-network DB constraint violation: drop invalid mutation & roll back temp item
+              removeQueuedMutation(item.queueId);
+              setExpenses((prev) => {
+                const next = prev.filter((e) => e.id !== item.targetId);
+                saveCachedExpenses(next);
+                return next;
+              });
+              showToast(`Database rejected "${item.payload.description}": ${error.message}`, 'error');
+              continue;
+            }
+
+            const serverExpense = saved || item.payload;
+            removeQueuedMutation(
+              item.queueId,
+              serverExpense.id !== item.targetId
+                ? { tempId: item.targetId, serverId: serverExpense.id }
+                : undefined
+            );
+
+            // Replace tempId with returned Postgres id in React state & localStorage cache
+            setExpenses((prev) => {
+              const exists = prev.some((e) => e.id === item.targetId);
+              const next = exists
+                ? prev.map((e) => (e.id === item.targetId ? serverExpense : e))
+                : [serverExpense, ...prev];
+              saveCachedExpenses(next);
+              return next;
+            });
+            syncedCount++;
+          } else if (item.type === 'UPDATE' && item.payload) {
+            const { data: saved, error } = await updateExpenseInCloud(item.payload);
+            if (error) {
+              if (isNetworkError(error)) {
+                incrementMutationRetry(item.queueId);
+                setIsOnline(false);
+                break;
+              }
+              removeQueuedMutation(item.queueId);
+              showToast(`Update rejected by database: ${error.message}`, 'error');
+              continue;
+            }
+
+            removeQueuedMutation(item.queueId);
+            if (saved) {
+              setExpenses((prev) => {
+                const next = prev.map((e) => (e.id === item.targetId ? saved : e));
+                saveCachedExpenses(next);
+                return next;
+              });
+            }
+            syncedCount++;
+          } else if (item.type === 'DELETE') {
+            const { error } = await deleteExpenseFromCloud(item.targetId);
+            if (error) {
+              if (isNetworkError(error)) {
+                incrementMutationRetry(item.queueId);
+                setIsOnline(false);
+                break;
+              }
+              removeQueuedMutation(item.queueId);
+              showToast(`Delete rejected by database: ${error.message}`, 'error');
+              continue;
+            }
+
+            removeQueuedMutation(item.queueId);
+            syncedCount++;
+          } else {
+            removeQueuedMutation(item.queueId);
+          }
+
+          setPendingCount(loadSyncQueue().length);
+        }
+
+        const remaining = loadSyncQueue();
+        setPendingCount(remaining.length);
+
+        if (remaining.length === 0 && syncedCount > 0) {
+          setIsOnline(true);
+          // Fetch latest sorted rows from public.expenses to confirm full consistency
+          const { data: freshRows, error: fetchErr } = await fetchCloudExpenses();
+          if (!fetchErr && freshRows) {
+            const finalQueue = loadSyncQueue();
+            const merged = applyQueueToExpenses(freshRows, finalQueue);
+            setExpenses(merged);
+            saveCachedExpenses(merged);
+            setPendingCount(finalQueue.length);
+          }
+          showToast('All offline entries synced', 'success');
+        } else if (manual && remaining.length > 0) {
+          showToast(
+            `Still unable to reach cloud (${remaining.length} pending)`,
+            'warning'
+          );
+        }
+      } finally {
+        isSyncingRef.current = false;
+        setIsSyncing(false);
+        setPendingCount(loadSyncQueue().length);
+      }
+    },
+    [showToast, loadCloudExpenses]
+  );
+
+  // Initial load, mount flush, real-time Postgres subscription, and reconnection listeners
   useEffect(() => {
     let active = true;
 
     async function initCloud() {
+      if (!active) return;
+      const queued = loadSyncQueue();
+      if (queued.length > 0 && typeof navigator !== 'undefined' && navigator.onLine) {
+        await flushSyncQueue(false);
+      }
       if (active) {
         await loadCloudExpenses();
       }
     }
 
     initCloud();
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      const q = loadSyncQueue();
+      if (q.length > 0) {
+        flushSyncQueue(false);
+      } else {
+        loadCloudExpenses();
+      }
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        typeof navigator !== 'undefined' &&
+        navigator.onLine
+      ) {
+        setIsOnline(true);
+        if (loadSyncQueue().length > 0) {
+          flushSyncQueue(false);
+        } else {
+          loadCloudExpenses();
+        }
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Subscribe to Postgres changes on public.expenses for real-time sync across devices
     const channel = supabase
@@ -181,16 +440,38 @@ function ExpenseTrackerApp() {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'expenses' },
         () => {
-          loadCloudExpenses();
+          if (!isSyncingRef.current) {
+            loadCloudExpenses();
+          }
         }
       )
       .subscribe();
 
     return () => {
       active = false;
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       supabase.removeChannel(channel);
     };
-  }, [loadCloudExpenses]);
+  }, [loadCloudExpenses, flushSyncQueue]);
+
+  // Lightweight background retry interval (every 15 seconds while queue has items and browser is online)
+  useEffect(() => {
+    if (pendingCount === 0) return;
+
+    const intervalId = setInterval(() => {
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.onLine &&
+        loadSyncQueue().length > 0
+      ) {
+        flushSyncQueue(false);
+      }
+    }, 15000);
+
+    return () => clearInterval(intervalId);
+  }, [pendingCount, flushSyncQueue]);
 
   // Midnight automatic date rollover without manual page refresh
   useEffect(() => {
@@ -224,41 +505,57 @@ function ExpenseTrackerApp() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [scrollToForm]);
 
-  // Add new expense to Supabase Cloud
+  // Add new expense (Optimistic UI + Offline Queue Fallback)
   const handleAddExpense = async (newExpData: Omit<Expense, 'id' | 'createdAt'>) => {
     // Strictly block pre-November 1, 2026
     if (newExpData.date < APP_START_DATE) {
-      showToast('Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.', true);
+      showToast(
+        'Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.',
+        'error'
+      );
       return;
     }
 
     // Strictly block January 2027 onwards
     if (isJanuary2027Onwards(newExpData.date)) {
-      showToast('January 2027 onwards is strictly locked (Read-Only). No logging permitted.', true);
+      showToast(
+        'January 2027 onwards is strictly locked (Read-Only). No logging permitted.',
+        'error'
+      );
       return;
     }
 
     // Guard against future dates
     if (isFutureDate(newExpData.date, todayDate)) {
-      showToast('Rejected: Cannot log expenses for future dates.', true);
+      showToast('Rejected: Cannot log expenses for future dates.', 'error');
       return;
     }
 
+    const tempId = generateUUID();
     const newExpense: Expense = {
       ...newExpData,
-      id: generateUUID(),
+      id: tempId,
       createdAt: Date.now(),
     };
 
-    // Optimistic UI update
+    // Optimistic UI update + local cache write
     const previous = [...expenses];
     const nextList = [newExpense, ...expenses];
     setExpenses(nextList);
-    saveStoredExpenses(nextList);
+    saveCachedExpenses(nextList);
 
     const expMonth = getMonthKey(newExpense.date);
     if (expMonth !== selectedMonth) {
       setSelectedMonth(expMonth);
+    }
+
+    // Offline immediate fallback
+    if (!isSupabaseConfigured() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setIsOnline(false);
+      const updatedQueue = enqueueCreate(newExpense);
+      setPendingCount(updatedQueue.length);
+      showToast('Saved offline — will auto-sync when online', 'warning');
+      return;
     }
 
     setIsSyncing(true);
@@ -266,102 +563,192 @@ function ExpenseTrackerApp() {
     setIsSyncing(false);
 
     if (error) {
-      setExpenses(previous);
-      saveStoredExpenses(previous);
-      showToast(`Cloud Sync Error: ${error.message}`, true);
+      if (isNetworkError(error)) {
+        // Keep optimistic state & cache; push to persistent offline queue
+        setIsOnline(false);
+        const updatedQueue = enqueueCreate(newExpense);
+        setPendingCount(updatedQueue.length);
+        showToast('Saved offline — will auto-sync when online', 'warning');
+      } else {
+        // Database constraint error: roll back optimistic state
+        setExpenses(previous);
+        saveCachedExpenses(previous);
+        showToast(`Database Error: ${error.message}`, 'error');
+      }
     } else if (saved) {
-      const confirmed = nextList.map((e) => (e.id === newExpense.id ? saved : e));
-      setExpenses(confirmed);
-      saveStoredExpenses(confirmed);
-      showToast(`Expense logged (${formatCurrency(newExpense.amount)})`);
+      setIsOnline(true);
+      setExpenses((prev) => {
+        const confirmed = prev.map((e) => (e.id === tempId ? saved : e));
+        saveCachedExpenses(confirmed);
+        return confirmed;
+      });
+      showToast(`Expense logged (${formatCurrency(newExpense.amount)})`, 'success');
     }
   };
 
-  // Update existing expense in Supabase Cloud
+  // Update existing expense (Optimistic UI + Offline Queue & tempId Coalescing)
   const handleUpdateExpense = async (updated: Expense) => {
     if (updated.date < APP_START_DATE) {
-      showToast('Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.', true);
+      showToast(
+        'Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.',
+        'error'
+      );
       return;
     }
 
     if (isJanuary2027Onwards(updated.date)) {
-      showToast('January 2027 onwards is strictly locked (Read-Only). Editing disabled.', true);
+      showToast(
+        'January 2027 onwards is strictly locked (Read-Only). Editing disabled.',
+        'error'
+      );
       return;
     }
 
     if (isFutureDate(updated.date, todayDate)) {
-      showToast('Rejected: Cannot move expenses to future dates.', true);
+      showToast('Rejected: Cannot move expenses to future dates.', 'error');
       return;
     }
 
     const perm = checkExpensePermission(updated, 'edit');
     if (!perm.allowed) {
-      showToast(perm.reason || 'Unauthorized to update this expense.', true);
+      showToast(perm.reason || 'Unauthorized to update this expense.', 'error');
       return;
     }
 
-    // Optimistic UI update
+    // Optimistic UI update + local cache write
     const previous = [...expenses];
     const nextList = expenses.map((e) => (e.id === updated.id ? updated : e));
     setExpenses(nextList);
-    saveStoredExpenses(nextList);
+    saveCachedExpenses(nextList);
+
+    // If editing a tempId item still pending in the offline CREATE queue, update it directly in-place
+    if (hasPendingCreate(updated.id)) {
+      const updatedQueue = enqueueUpdate(updated);
+      setPendingCount(updatedQueue.length);
+      showToast('Saved offline — will auto-sync when online', 'warning');
+      if (typeof navigator !== 'undefined' && navigator.onLine) {
+        flushSyncQueue(false);
+      }
+      return;
+    }
+
+    // Offline immediate fallback
+    if (!isSupabaseConfigured() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setIsOnline(false);
+      const updatedQueue = enqueueUpdate(updated);
+      setPendingCount(updatedQueue.length);
+      showToast('Saved offline — will auto-sync when online', 'warning');
+      return;
+    }
 
     setIsSyncing(true);
-    const { error } = await updateExpenseInCloud(updated);
+    const { data: saved, error } = await updateExpenseInCloud(updated);
     setIsSyncing(false);
 
     if (error) {
-      setExpenses(previous);
-      saveStoredExpenses(previous);
-      showToast(`Update Failed: ${error.message}`, true);
+      if (isNetworkError(error)) {
+        setIsOnline(false);
+        const updatedQueue = enqueueUpdate(updated);
+        setPendingCount(updatedQueue.length);
+        showToast('Saved offline — will auto-sync when online', 'warning');
+      } else {
+        // Database constraint error: roll back optimistic state
+        setExpenses(previous);
+        saveCachedExpenses(previous);
+        showToast(`Update Failed: ${error.message}`, 'error');
+      }
     } else {
-      showToast(`Changes saved for "${updated.description}"`);
+      setIsOnline(true);
+      if (saved) {
+        setExpenses((prev) => {
+          const confirmed = prev.map((e) => (e.id === updated.id ? saved : e));
+          saveCachedExpenses(confirmed);
+          return confirmed;
+        });
+      }
+      showToast(`Changes saved for "${updated.description}"`, 'success');
     }
   };
 
-  // Delete expense from Supabase Cloud
+  // Delete expense (Optimistic UI + Offline Queue & tempId Cancellation)
   const handleDeleteExpense = async (id: string) => {
     const target = expenses.find((e) => e.id === id);
     if (!target) return;
 
     if (isJanuary2027Onwards(target.date)) {
-      showToast('January 2027 onwards is strictly locked (Read-Only). Deletion disabled.', true);
+      showToast(
+        'January 2027 onwards is strictly locked (Read-Only). Deletion disabled.',
+        'error'
+      );
       return;
     }
 
     const perm = checkExpensePermission(target, 'delete');
     if (!perm.allowed) {
-      showToast(perm.reason || 'Unauthorized to delete this expense.', true);
+      showToast(perm.reason || 'Unauthorized to delete this expense.', 'error');
       return;
     }
 
-    // Optimistic UI update
+    // Optimistic UI update + local cache write
     const previous = [...expenses];
     const nextList = expenses.filter((e) => e.id !== id);
     setExpenses(nextList);
-    saveStoredExpenses(nextList);
+    saveCachedExpenses(nextList);
+
+    // If deleting a tempId item still pending in the offline CREATE queue, cancel it locally without touching Supabase
+    if (hasPendingCreate(id)) {
+      const { queue: updatedQueue } = enqueueDelete(id);
+      setPendingCount(updatedQueue.length);
+      showToast(`Removed pending offline entry "${target.description}"`, 'success');
+      return;
+    }
+
+    // Offline immediate fallback
+    if (!isSupabaseConfigured() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setIsOnline(false);
+      const { queue: updatedQueue } = enqueueDelete(id);
+      setPendingCount(updatedQueue.length);
+      showToast('Saved offline — will auto-sync when online', 'warning');
+      return;
+    }
 
     setIsSyncing(true);
     const { error } = await deleteExpenseFromCloud(id);
     setIsSyncing(false);
 
     if (error) {
-      setExpenses(previous);
-      saveStoredExpenses(previous);
-      showToast(`Delete Failed: ${error.message}`, true);
+      if (isNetworkError(error)) {
+        setIsOnline(false);
+        const { queue: updatedQueue } = enqueueDelete(id);
+        setPendingCount(updatedQueue.length);
+        showToast('Saved offline — will auto-sync when online', 'warning');
+      } else {
+        // Database constraint error: roll back optimistic state
+        setExpenses(previous);
+        saveCachedExpenses(previous);
+        showToast(`Delete Failed: ${error.message}`, 'error');
+      }
     } else {
-      showToast(`Deleted "${target.description}"`);
+      setIsOnline(true);
+      showToast(`Deleted "${target.description}"`, 'success');
     }
   };
 
   // Import expenses (CSV or JSON) to Supabase Cloud
   const handleImportExpenses = async (imported: Expense[], mode: 'merge' | 'replace') => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showToast('Cannot bulk import while offline. Reconnect and try again.', 'warning');
+      return;
+    }
+
     setIsSyncing(true);
     setIsLoadingExpenses(true);
 
     try {
       if (mode === 'replace') {
         await clearAllExpensesInCloud();
+        clearSyncQueue();
+        setPendingCount(0);
       }
 
       const prepared = imported.map((item) => ({
@@ -371,17 +758,22 @@ function ExpenseTrackerApp() {
 
       const { data: inserted, error } = await bulkInsertExpensesInCloud(prepared);
       if (error) {
-        showToast(`Import Error: ${error.message}`, true);
+        showToast(`Import Error: ${error.message}`, 'error');
       } else {
         const { data: freshList } = await fetchCloudExpenses();
         if (freshList) {
-          setExpenses(freshList);
-          if (freshList.length > 0) {
-            const latest = [...freshList].sort((a, b) => b.date.localeCompare(a.date))[0];
+          const merged = applyQueueToExpenses(freshList, loadSyncQueue());
+          setExpenses(merged);
+          saveCachedExpenses(merged);
+          if (merged.length > 0) {
+            const latest = [...merged].sort((a, b) => b.date.localeCompare(a.date))[0];
             setSelectedMonth(latest.date.slice(0, 7));
           }
         }
-        showToast(`Successfully imported ${inserted?.length || prepared.length} expenses to cloud!`);
+        showToast(
+          `Successfully imported ${inserted?.length || prepared.length} expenses to cloud!`,
+          'success'
+        );
       }
     } finally {
       setIsSyncing(false);
@@ -391,17 +783,26 @@ function ExpenseTrackerApp() {
 
   // Reset to initial mock data (November 2026 Google Sheet) in Supabase Cloud
   const handleResetToDemo = async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showToast('Cannot reset cloud ledger while offline.', 'warning');
+      return;
+    }
+
     setIsSyncing(true);
     setIsLoadingExpenses(true);
     try {
       await clearAllExpensesInCloud();
+      clearSyncQueue();
+      setPendingCount(0);
       const { data, error } = await bulkInsertExpensesInCloud(INITIAL_MOCK_DATA);
       if (error) {
-        showToast(`Reset failed: ${error.message}`, true);
+        showToast(`Reset failed: ${error.message}`, 'error');
       } else {
-        setExpenses(data || INITIAL_MOCK_DATA);
+        const finalData = data || INITIAL_MOCK_DATA;
+        setExpenses(finalData);
+        saveCachedExpenses(finalData);
         setSelectedMonth('2026-11');
-        showToast('Restored official Google Sheet ledger to cloud!');
+        showToast('Restored official Google Sheet ledger to cloud!', 'success');
       }
     } finally {
       setIsSyncing(false);
@@ -411,14 +812,22 @@ function ExpenseTrackerApp() {
 
   // Clear all data from Supabase Cloud
   const handleClearAll = async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showToast('Cannot wipe cloud database while offline.', 'warning');
+      return;
+    }
+
     setIsSyncing(true);
     try {
       const { error } = await clearAllExpensesInCloud();
       if (error) {
-        showToast(`Clear failed: ${error.message}`, true);
+        showToast(`Clear failed: ${error.message}`, 'error');
       } else {
+        clearSyncQueue();
+        setPendingCount(0);
         setExpenses([]);
-        showToast('All cloud expense records wiped.');
+        saveCachedExpenses([]);
+        showToast('All cloud expense records wiped.', 'success');
       }
     } finally {
       setIsSyncing(false);
@@ -463,13 +872,17 @@ function ExpenseTrackerApp() {
         <div
           role="status"
           className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-lg border text-xs shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-200 ${
-            toastMessage.isError
+            toastMessage.variant === 'error'
               ? 'bg-rose-950/90 border-rose-700/80 text-rose-200'
+              : toastMessage.variant === 'warning'
+              ? 'bg-amber-950/90 border-amber-700/80 text-amber-200'
               : 'bg-zinc-900/90 border-zinc-700/80 text-zinc-100'
           }`}
         >
-          {toastMessage.isError ? (
+          {toastMessage.variant === 'error' ? (
             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          ) : toastMessage.variant === 'warning' ? (
+            <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
           ) : (
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           )}
@@ -477,7 +890,7 @@ function ExpenseTrackerApp() {
         </div>
       )}
 
-      {/* Top Navigation Bar with Live Real-Time Clock & Supabase Cloud Status */}
+      {/* Top Navigation Bar with Live Real-Time Clock & Offline-First Cloud Sync Status */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           {/* Logo & Brand */}
@@ -493,12 +906,6 @@ function ExpenseTrackerApp() {
                 <span className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   PHP
                 </span>
-                {isSyncing && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 font-mono">
-                    <RefreshCw className="w-2.5 h-2.5 animate-spin text-emerald-400" />
-                    <span className="hidden sm:inline">Syncing</span>
-                  </span>
-                )}
               </div>
             </div>
           </div>
@@ -524,9 +931,14 @@ function ExpenseTrackerApp() {
             </div>
           </div>
 
-          {/* Cloud Sync Status Indicator */}
+          {/* Cloud Sync Status Indicator (Cloud Synced / Syncing... / Offline · X Pending) */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <AuthBar />
+            <AuthBar
+              isOnline={isOnline}
+              isSyncing={isSyncing}
+              pendingCount={pendingCount}
+              onManualSync={() => flushSyncQueue(true)}
+            />
           </div>
         </div>
 
@@ -538,7 +950,7 @@ function ExpenseTrackerApp() {
 
       {/* Main Content Area: Renders Dashboard Directly Without Any Gate */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Loading Indicator */}
+        {/* Loading Indicator (only shown when no local cache is available yet) */}
         {isLoadingExpenses ? (
           <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/60 p-6 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
             <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
@@ -563,7 +975,7 @@ function ExpenseTrackerApp() {
                 <div ref={formRef}>
                   <ExpenseForm
                     onAddExpense={handleAddExpense}
-                    onInstantToast={(msg) => showToast(msg)}
+                    onInstantToast={(msg) => showToast(msg, 'error')}
                     currentDateISO={todayDate}
                     selectedMonth={selectedMonth}
                     isOpen={isFormOpen}
@@ -577,7 +989,7 @@ function ExpenseTrackerApp() {
                   onUpdateExpense={handleUpdateExpense}
                   onDeleteExpense={handleDeleteExpense}
                   selectedMonth={selectedMonth}
-                  onToast={(msg) => showToast(msg)}
+                  onToast={(msg) => showToast(msg, 'error')}
                   currentDateISO={todayDate}
                 />
               </div>
@@ -596,18 +1008,18 @@ function ExpenseTrackerApp() {
                   onImportExpenses={handleImportExpenses}
                   onResetToDemo={handleResetToDemo}
                   onClearAll={handleClearAll}
-                  onToast={(msg) => showToast(msg)}
+                  onToast={(msg) => showToast(msg, 'success')}
                 />
 
                 {/* Micro Quick Reference / Tips */}
                 <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/60 p-4 space-y-2 text-xs text-zinc-400">
                   <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
                     <Command className="w-3.5 h-3.5 text-zinc-400" />
-                    <span>Real-time Cloud Sync &amp; Rules</span>
+                    <span>Offline-First Cloud Sync &amp; Rules</span>
                   </div>
                   <ul className="space-y-1 text-[11px] text-zinc-500 list-disc list-inside">
                     <li>Connected to Supabase PostgreSQL table <span className="font-mono text-zinc-400">public.expenses</span>.</li>
-                    <li>Changes automatically sync across your phone and laptop in real-time.</li>
+                    <li>Offline-first local cache auto-queues and syncs changes when back online.</li>
                     <li>Press <span className="font-mono text-zinc-400">N</span> or <span className="font-mono text-zinc-400">/</span> anywhere to focus the expense logger.</li>
                     <li>Future dates locked (`max={todayDate}`) with automatic midnight rollover.</li>
                     <li>January 2027 onwards is strictly read-only and locked.</li>

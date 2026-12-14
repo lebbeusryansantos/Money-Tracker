@@ -324,7 +324,6 @@ export default function ExpenseList({
 
     setEditingId(null);
     setEditErrors({});
-    if (onToast) onToast(`Changes saved (${formatCurrency(validation.parsedAmount)})`);
   };
 
   // Prompt Delete
