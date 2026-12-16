@@ -37,9 +37,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-mood="mint"
       className={`${geistSans.variable} ${geistMono.variable} dark antialiased`}
     >
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
+      <body className="min-h-screen bg-[#09090b] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

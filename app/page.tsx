@@ -870,26 +870,34 @@ function ExpenseTrackerApp() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#09090b] text-zinc-100 pb-20 sm:pb-12">
-      {/* Subtle Ambient Aurora Mesh Glow (Non-distracting atmospheric depth) */}
+    <div className="relative min-h-screen bg-transparent isolate overflow-x-hidden text-zinc-100 pb-20 sm:pb-12">
+      {/* Luminous Ambient Aurora Mesh Glow (z-0 above #09090b body, behind z-10 content) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
         <div
-          className="absolute -top-40 -left-32 w-[620px] h-[520px] rounded-full blur-3xl transition-all duration-700"
+          className="absolute -top-36 -left-24 w-[680px] h-[560px] rounded-full blur-3xl transition-all duration-700"
           style={{
-            background: 'radial-gradient(circle, var(--aurora-1) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--aurora-1) 0%, transparent 68%)',
           }}
         />
         <div
-          className="absolute -top-32 -right-32 w-[580px] h-[500px] rounded-full blur-3xl transition-all duration-700"
+          className="absolute -top-28 -right-24 w-[640px] h-[540px] rounded-full blur-3xl transition-all duration-700"
           style={{
-            background: 'radial-gradient(circle, var(--aurora-2) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--aurora-2) 0%, transparent 68%)',
+          }}
+        />
+        <div
+          className="absolute top-28 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full blur-3xl transition-all duration-700"
+          style={{
+            background: 'radial-gradient(circle, var(--aurora-3) 0%, transparent 70%)',
           }}
         />
       </div>
 
+      {/* Foreground Content Layer (z-10 above ambient aurora glow) */}
+      <div className="relative z-10">
       {/* Transient Toast Notification Banner */}
       {toastMessage && (
         <div
@@ -1088,6 +1096,7 @@ function ExpenseTrackerApp() {
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

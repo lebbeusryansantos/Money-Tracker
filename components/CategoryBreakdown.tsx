@@ -47,7 +47,7 @@ export default function CategoryBreakdown({
     : null;
 
   return (
-    <div className="glass-card rounded-xl p-4 space-y-4">
+    <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 rounded-xl p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export default function CategoryBreakdown({
                       : `0 0 8px -2px ${config.glowHex}`,
                   }}
                   className={`h-full rounded-full transition-all duration-200 cursor-pointer focus:outline-none ${
-                    isHovered ? 'scale-y-115 brightness-110' : isDimmed ? 'opacity-35' : 'opacity-95'
+                    isHovered ? 'scale-y-125 brightness-110' : isDimmed ? 'opacity-35' : 'opacity-95'
                   }`}
                 />
               );

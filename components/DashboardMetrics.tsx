@@ -137,16 +137,16 @@ export default function DashboardMetrics({
     summary.todayTotal === 0
       ? {
           label: 'Zero spend so far today ✨',
-          classes: 'bg-teal-500/12 text-emerald-300 border-emerald-400/30',
+          classes: 'bg-teal-500/15 text-emerald-300 border-emerald-400/30',
         }
       : summary.todayTotal <= summary.dailyAverage
       ? {
           label: 'Under daily pace',
-          classes: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30',
+          classes: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
         }
       : {
           label: 'Above daily pace',
-          classes: 'bg-amber-500/12 text-amber-300 border-amber-500/30',
+          classes: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
         };
 
   return (
@@ -202,10 +202,10 @@ export default function DashboardMetrics({
 
         {/* Motivating Daily Pulse Banner */}
         <div
-          className="glass-card relative overflow-hidden rounded-xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5"
+          className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5"
           style={{
             backgroundImage:
-              'linear-gradient(105deg, var(--accent-soft) 0%, rgba(24, 24, 27, 0.72) 48%, rgba(24, 24, 27, 0.72) 100%)',
+              'linear-gradient(105deg, var(--accent-soft) 0%, rgba(24, 24, 27, 0.65) 52%, rgba(24, 24, 27, 0.65) 100%)',
           }}
         >
           {/* Time-Aware Personal Greeting */}
@@ -263,9 +263,9 @@ export default function DashboardMetrics({
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* 1. Monthly Total Spent — Hero Gradient Metric */}
-        <div className="glass-card relative overflow-hidden rounded-xl p-4">
+        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
           <div
-            className="absolute -top-6 -right-6 w-28 h-28 rounded-full blur-2xl pointer-events-none opacity-60"
+            className="absolute -top-6 -right-6 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-85"
             style={{ backgroundColor: 'var(--accent-soft)' }}
           />
           <div className="flex items-center justify-between text-zinc-400 mb-2">
@@ -295,9 +295,9 @@ export default function DashboardMetrics({
         </div>
 
         {/* 2. Today's Spend — Hero Gradient Metric */}
-        <div className="glass-card relative overflow-hidden rounded-xl p-4">
+        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
           <div
-            className="absolute -top-6 -right-6 w-28 h-28 rounded-full blur-2xl pointer-events-none opacity-55"
+            className="absolute -top-6 -right-6 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-80"
             style={{ backgroundColor: 'var(--accent-soft)' }}
           />
           <div className="flex items-center justify-between text-zinc-400 mb-2">
@@ -321,8 +321,8 @@ export default function DashboardMetrics({
         </div>
 
         {/* 3. Average Daily Spend */}
-        <div className="glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute -top-6 -right-6 w-24 h-24 bg-sky-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-sky-500/15 rounded-full blur-2xl pointer-events-none" />
           <div className="flex items-center justify-between text-zinc-400 mb-2">
             <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
               Avg Daily Spend
@@ -343,8 +343,8 @@ export default function DashboardMetrics({
         </div>
 
         {/* 4. Active Month Velocity */}
-        <div className="glass-card relative overflow-hidden rounded-xl p-4">
-          <div className="absolute -top-6 -right-6 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
+          <div className="absolute -top-6 -right-6 w-28 h-28 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
           <div className="flex items-center justify-between text-zinc-400 mb-2">
             <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
               Month Progress
@@ -364,7 +364,7 @@ export default function DashboardMetrics({
       </div>
 
       {/* Weekly Subtotals Visual Breakdown Bar */}
-      <div className="glass-card rounded-xl p-4">
+      <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 rounded-xl p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
