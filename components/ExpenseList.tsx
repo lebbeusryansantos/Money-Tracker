@@ -43,6 +43,7 @@ import {
   Lock,
   Clock,
   Info,
+  ReceiptText,
 } from 'lucide-react';
 
 interface ExpenseListProps {
@@ -360,59 +361,36 @@ export default function ExpenseList({
         </div>
       )}
 
-      {/* Search & Filter Header Bar */}
-      <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-3.5 shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          {/* Keyword Search Input */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search expenses (e.g. Chagee, Tricycle, Grab)..."
-              className="w-full bg-zinc-950/80 border border-zinc-800 rounded-lg pl-9 pr-8 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-700 transition-colors"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-950/80 border border-zinc-800 text-xs text-zinc-300">
-              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-500" />
-              <select
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(
-                    e.target.value as 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc'
-                  )
-                }
-                className="bg-transparent text-zinc-200 focus:outline-none cursor-pointer"
-              >
-                <option value="date-desc">Newest First</option>
-                <option value="date-asc">Oldest First</option>
-                <option value="amount-desc">Highest Amount</option>
-                <option value="amount-asc">Lowest Amount</option>
-              </select>
-            </div>
-          </div>
+      {/* Distinct Transaction History Section Heading */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 px-1">
+        <div className="flex items-center gap-2">
+          <ReceiptText className="w-4 h-4 text-zinc-400" />
+          <h2 className="text-sm font-semibold text-zinc-200 tracking-tight">
+            Transaction History
+          </h2>
         </div>
 
-        {/* Category Pills & Stats Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/60">
+        {/* Summary Count & Filtered Total */}
+        <div className="text-xs text-zinc-400 font-mono tabular-nums">
+          <span>
+            {filteredExpenses.length} {filteredExpenses.length === 1 ? 'entry' : 'entries'}
+          </span>
+          <span className="mx-1.5 text-zinc-600">·</span>
+          <span className="text-zinc-200 font-semibold">{formatCurrency(filteredTotal)}</span>
+        </div>
+      </div>
+
+      {/* Compact, Low-Profile History Filter Bar (Subordinate to New Expense Form) */}
+      <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/70 p-2.5 sm:p-3 space-y-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-1">
             <button
+              type="button"
               onClick={() => setSelectedCategory('All')}
-              className={`text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer border ${
+              className={`text-[11px] px-2 py-1 rounded-md transition-colors cursor-pointer border ${
                 selectedCategory === 'All'
-                  ? 'bg-zinc-100 text-zinc-950 font-medium border-zinc-100'
+                  ? 'bg-zinc-200 text-zinc-950 font-medium border-zinc-200'
                   : 'bg-zinc-950/50 text-zinc-400 border-zinc-800/80 hover:text-zinc-200'
               }`}
             >
@@ -424,8 +402,9 @@ export default function ExpenseList({
               return (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer border ${
+                  className={`text-[11px] px-2 py-1 rounded-md transition-colors cursor-pointer border ${
                     isSelected
                       ? `${config.color} border-current font-medium`
                       : 'bg-zinc-950/50 text-zinc-400 border-zinc-800/80 hover:text-zinc-200'
@@ -437,13 +416,48 @@ export default function ExpenseList({
             })}
           </div>
 
-          {/* Filter summary status */}
-          <div className="text-xs text-zinc-400 font-mono">
-            <span>
-              {filteredExpenses.length} {filteredExpenses.length === 1 ? 'entry' : 'entries'}
-            </span>
-            <span className="mx-1.5 text-zinc-600">·</span>
-            <span className="text-zinc-200 font-semibold">{formatCurrency(filteredTotal)}</span>
+          {/* Inline Compact Keyword Filter & Sort Selector */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative flex-1 sm:flex-initial sm:w-52">
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter history by keyword..."
+                aria-label="Filter transaction history by keyword"
+                className="w-full h-9 bg-zinc-950/70 border border-zinc-800/90 rounded-lg pl-8 pr-7 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600 transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search filter"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/90 text-xs text-zinc-300 shrink-0">
+              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              <select
+                value={sortBy}
+                aria-label="Sort transactions"
+                onChange={(e) =>
+                  setSortBy(
+                    e.target.value as 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc'
+                  )
+                }
+                className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer"
+              >
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

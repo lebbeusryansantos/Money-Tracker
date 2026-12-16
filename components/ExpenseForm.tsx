@@ -27,6 +27,7 @@ import {
 } from '@/lib/dateUtils';
 import {
   Plus,
+  PlusCircle,
   Zap,
   CheckCircle2,
   SlidersHorizontal,
@@ -36,6 +37,7 @@ import {
   ChevronDown,
   ChevronUp,
   Info,
+  Sparkles,
 } from 'lucide-react';
 
 interface ExpenseFormProps {
@@ -45,6 +47,45 @@ interface ExpenseFormProps {
   selectedMonth?: string;
   isOpen?: boolean;
   onToggleOpen?: () => void;
+}
+
+const CATEGORY_KEYWORDS: { category: Category; pattern: RegExp }[] = [
+  {
+    category: 'Transportation',
+    pattern:
+      /\b(tricycle|trike|jeep|jeepney|grab|angkas|joyride|indrive|move\s?it|mrt|lrt|bus|taxi|fx|uv|fare|commute|toll|gas|parking)\b/i,
+  },
+  {
+    category: 'Food',
+    pattern:
+      /\b(lunch|dinner|breakfast|brunch|coffee|cafe|chagee|takoyaki|food|snack|snacks|drinks|drink|milktea|milk\s?tea|juice|mango|pancit|canton|jamaican|meal|merienda|jollibee|mcdo|burger|chicken)\b/i,
+  },
+  {
+    category: 'Shopping',
+    pattern:
+      /\b(photocard|groceries|grocery|lazada|shopee|mall|clothes|shirt|shoes|uniqlo|watsons)\b/i,
+  },
+  {
+    category: 'Utilities',
+    pattern:
+      /\b(load|data|electric|electricity|water|wifi|internet|bill|bills|rent|globe|smart|pldt)\b/i,
+  },
+  {
+    category: 'Entertainment',
+    pattern:
+      /\b(coc|pass|movie|cinema|netflix|spotify|game|games|steam|concert|arcade|ticket)\b/i,
+  },
+];
+
+function suggestCategoryFromDescription(text: string): Category | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  for (const rule of CATEGORY_KEYWORDS) {
+    if (rule.pattern.test(trimmed)) {
+      return rule.category;
+    }
+  }
+  return null;
 }
 
 export default function ExpenseForm({
@@ -62,6 +103,8 @@ export default function ExpenseForm({
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<Category>('Food');
+  const [manualCategorySelected, setManualCategorySelected] = useState(false);
+  const [autoSuggestedCategory, setAutoSuggestedCategory] = useState<Category | null>(null);
   const [date, setDate] = useState<string>(() => getEffectiveMaxDate(currentDateISO));
   const [time, setTime] = useState<string>(() => getCurrentTimeHHMM());
   const [currentLocalTime, setCurrentLocalTime] = useState<string>(() => getCurrentTimeHHMM());
@@ -86,8 +129,8 @@ export default function ExpenseForm({
   const [newPresetCat, setNewPresetCat] = useState<Category>('Food');
   const [justAdded, setJustAdded] = useState(false);
 
-  // Field touch states for inline error display
-  const [touched, setTouched] = useState<{
+  // Explicit interaction & submit states to prevent premature red validation errors
+  const [dirty, setDirty] = useState<{
     description: boolean;
     amount: boolean;
     date: boolean;
@@ -99,11 +142,32 @@ export default function ExpenseForm({
     time: false,
   });
 
+  const [blurred, setBlurred] = useState<{
+    description: boolean;
+    amount: boolean;
+  }>({
+    description: false,
+    amount: false,
+  });
+
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+
   const descInputRef = useRef<HTMLInputElement>(null);
+  const amountInputRef = useRef<HTMLInputElement>(null);
+
+  // Auto-focus Description input on desktop load when form is open and unlocked
+  useEffect(() => {
+    if (!isOpen || isMonthLocked) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      const timer = setTimeout(() => {
+        descInputRef.current?.focus();
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, isMonthLocked]);
 
   // Synchronize client date on mount and schedule automatic midnight rollover
   useEffect(() => {
-    // Schedule rollover across midnight
     let timerId: NodeJS.Timeout;
     const scheduleMidnightRollover = () => {
       const ms = getMillisecondsUntilMidnight();
@@ -153,6 +217,66 @@ export default function ExpenseForm({
 
   const trimmedDescLen = description.trim().length;
 
+  // Determine whether to show each field's inline error (never prematurely on mount or reset)
+  const showDescError =
+    Boolean(validation.errors.description) &&
+    (submitAttempted ||
+      (dirty.description && blurred.description) ||
+      trimmedDescLen > MAX_DESCRIPTION_LENGTH);
+
+  const showAmountError =
+    Boolean(validation.errors.amount) &&
+    (submitAttempted || (dirty.amount && blurred.amount));
+
+  const showDateError =
+    Boolean(validation.errors.date) && (submitAttempted || dirty.date);
+
+  const showTimeError =
+    Boolean(validation.errors.time) && (submitAttempted || dirty.time);
+
+  const handleDescriptionChange = (value: string) => {
+    setDescription(value);
+    if (value.length > 0) {
+      setDirty((p) => ({ ...p, description: true }));
+    }
+
+    if (!manualCategorySelected) {
+      const suggested = suggestCategoryFromDescription(value);
+      if (suggested) {
+        setCategory(suggested);
+        setAutoSuggestedCategory(suggested);
+      } else {
+        setAutoSuggestedCategory(null);
+      }
+    }
+  };
+
+  const handleCategorySelect = (cat: Category) => {
+    setCategory(cat);
+    setManualCategorySelected(true);
+    setAutoSuggestedCategory(null);
+  };
+
+  const handleDescriptionKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (description.trim().length > 0) {
+        setDirty((p) => ({ ...p, description: true }));
+        setBlurred((p) => ({ ...p, description: true }));
+      }
+      amountInputRef.current?.focus();
+      amountInputRef.current?.select();
+    }
+  };
+
+  const handleAmountKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    blockInvalidAmountKeys(e);
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitExpense();
+    }
+  };
+
   const handleAddPreset = (e: React.FormEvent) => {
     e.preventDefault();
     if (isMonthLocked) return;
@@ -185,9 +309,8 @@ export default function ExpenseForm({
     setIsManagingPresets(false);
   };
 
-  // Submit main form with strict validation and January 2027 lock check
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Core submit handler with strict validation & clean reset
+  const submitExpense = () => {
     if (isMonthLocked || isJanuary2027Onwards(date)) {
       if (onInstantToast) {
         onInstantToast('January 2027 onwards is strictly locked. No logging permitted.');
@@ -202,9 +325,14 @@ export default function ExpenseForm({
       return;
     }
 
-    setTouched({ description: true, amount: true, date: true, time: true });
+    setSubmitAttempted(true);
 
     if (!validation.isValid) {
+      if (validation.errors.description) {
+        descInputRef.current?.focus();
+      } else if (validation.errors.amount) {
+        amountInputRef.current?.focus();
+      }
       return;
     }
 
@@ -216,13 +344,23 @@ export default function ExpenseForm({
       amount: validation.parsedAmount,
     });
 
+    // Clean reset without triggering any red error borders
     setDescription('');
     setAmount('');
-    setTouched({ description: false, amount: false, date: false, time: false });
+    setManualCategorySelected(false);
+    setAutoSuggestedCategory(null);
+    setDirty({ description: false, amount: false, date: false, time: false });
+    setBlurred({ description: false, amount: false });
+    setSubmitAttempted(false);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
 
     descInputRef.current?.focus();
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitExpense();
   };
 
   // One-tap quick preset log
@@ -249,13 +387,13 @@ export default function ExpenseForm({
   // Collapsed View (Allows user to hide form and use sticky bottom bar)
   if (!isOpen) {
     return (
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
+      <div className="rounded-xl border border-emerald-500/25 bg-zinc-900/75 p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <Plus className="w-4 h-4 stroke-[2.5]" />
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <PlusCircle className="w-4 h-4" />
           </div>
           <div>
-            <div className="font-semibold text-zinc-200">Expense Entry Form (Collapsed)</div>
+            <div className="font-semibold text-zinc-100">Log New Expense (Collapsed)</div>
             <div className="text-[11px] text-zinc-500">Tap Expand or use + Quick Log when scrolling</div>
           </div>
         </div>
@@ -263,7 +401,7 @@ export default function ExpenseForm({
           <button
             type="button"
             onClick={onToggleOpen}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition-colors cursor-pointer"
           >
             <ChevronDown className="w-3.5 h-3.5" />
             <span>Expand Form</span>
@@ -274,11 +412,56 @@ export default function ExpenseForm({
   }
 
   return (
-    <div className={`rounded-xl border p-3 sm:p-4 shadow-sm backdrop-blur-sm transition-all ${
-      isMonthLocked
-        ? 'bg-zinc-950/80 border-amber-500/20 opacity-70'
-        : 'bg-zinc-900/80 border-zinc-800'
-    }`}>
+    <section
+      aria-label="Log New Expense"
+      className={`rounded-xl border p-4 sm:p-5 shadow-lg backdrop-blur-sm transition-all ${
+        isMonthLocked
+          ? 'bg-zinc-950/80 border-amber-500/20 opacity-70'
+          : 'bg-zinc-900/90 border-emerald-500/30 border-t-2 border-t-emerald-500/70 shadow-emerald-950/20'
+      }`}
+    >
+      {/* Distinct Primary Workspace Header */}
+      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-800/80">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <PlusCircle className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-zinc-100 tracking-tight leading-tight">
+              Log New Expense
+            </h2>
+            <p className="text-[11px] text-zinc-500 hidden sm:block">
+              Type description → Enter → Amount → Enter to log instantly
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {!isMonthLocked && (
+            <button
+              type="button"
+              onClick={() => setIsManagingPresets(!isManagingPresets)}
+              className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-md hover:bg-zinc-800/60 transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>{isManagingPresets ? 'Done' : 'Presets'}</span>
+            </button>
+          )}
+
+          {onToggleOpen && (
+            <button
+              type="button"
+              onClick={onToggleOpen}
+              title="Collapse expense form"
+              className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-md bg-zinc-800/60 border border-zinc-700/60 transition-colors cursor-pointer"
+            >
+              <ChevronUp className="w-3 h-3" />
+              <span className="hidden sm:inline">Collapse</span>
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* January 2027 Strict Lockdown Notice */}
       {isMonthLocked && (
         <div className="mb-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-xs text-amber-300">
@@ -289,47 +472,15 @@ export default function ExpenseForm({
         </div>
       )}
 
-      {/* Quick Presets Bar */}
-      <div className="mb-3">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>One-Tap Quick Presets</span>
-            <span className="text-[10px] text-zinc-500 hidden sm:inline">(Tap to log instantly)</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {!isMonthLocked && (
-              <button
-                type="button"
-                onClick={() => setIsManagingPresets(!isManagingPresets)}
-                className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3 h-3" />
-                <span>{isManagingPresets ? 'Done' : 'Customize'}</span>
-              </button>
-            )}
-
-            {onToggleOpen && (
-              <button
-                type="button"
-                onClick={onToggleOpen}
-                title="Collapse expense form"
-                className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 px-2 py-0.5 rounded bg-zinc-800/60 border border-zinc-700/60 transition-colors cursor-pointer"
-              >
-                <ChevronUp className="w-3 h-3" />
-                <span className="hidden sm:inline">Collapse</span>
-              </button>
-            )}
-          </div>
-        </div>
-
+      {/* Compact One-Tap Quick Presets Strip */}
+      <div className="mb-4">
         {/* Preset management drawer */}
         {!isMonthLocked && isManagingPresets && (
           <div className="p-3 mb-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-300">Manage Shortcuts</span>
+              <span className="text-xs font-semibold text-zinc-300">Manage Quick Presets</span>
               <button
+                type="button"
                 onClick={handleResetPresets}
                 className="text-[11px] text-zinc-500 hover:text-zinc-300 underline cursor-pointer"
               >
@@ -346,6 +497,7 @@ export default function ExpenseForm({
                 >
                   {p.label}
                   <button
+                    type="button"
                     onClick={() => handleDeletePreset(p.id)}
                     className="text-zinc-500 hover:text-rose-400 ml-1 cursor-pointer"
                   >
@@ -362,7 +514,7 @@ export default function ExpenseForm({
                 placeholder="Name (e.g. Tricycle)"
                 value={newPresetLabel}
                 onChange={(e) => setNewPresetLabel(e.target.value)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 flex-1 min-w-[120px] focus:outline-none focus:border-zinc-700"
+                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 flex-1 min-w-[120px] focus:outline-none focus:border-emerald-500"
               />
               <input
                 type="number"
@@ -372,12 +524,12 @@ export default function ExpenseForm({
                 value={newPresetAmount}
                 onKeyDown={blockInvalidAmountKeys}
                 onChange={(e) => setNewPresetAmount(e.target.value)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 w-24 focus:outline-none focus:border-zinc-700 font-mono"
+                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 w-24 focus:outline-none focus:border-emerald-500 font-mono"
               />
               <select
                 value={newPresetCat}
                 onChange={(e) => setNewPresetCat(e.target.value as Category)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2 py-1.5 text-zinc-300 focus:outline-none focus:border-zinc-700 cursor-pointer"
+                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2 py-1.5 text-zinc-300 focus:outline-none focus:border-emerald-500 cursor-pointer"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -396,7 +548,11 @@ export default function ExpenseForm({
         )}
 
         {/* Presets Horizontal Scrollable Carousel */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 font-medium shrink-0 pr-1">
+            <Zap className="w-3 h-3 text-amber-400" />
+            <span className="hidden sm:inline">Quick:</span>
+          </span>
           {presets.map((preset) => {
             const config = CATEGORY_CONFIG[preset.category];
             return (
@@ -405,7 +561,7 @@ export default function ExpenseForm({
                 type="button"
                 disabled={isMonthLocked}
                 onClick={() => handlePresetClick(preset)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-800/50 text-zinc-300 text-xs font-mono whitespace-nowrap transition-all active:scale-95 cursor-pointer group disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/70 border border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-800/60 text-zinc-300 text-xs font-mono whitespace-nowrap transition-all active:scale-95 cursor-pointer group disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full"
@@ -420,34 +576,40 @@ export default function ExpenseForm({
         </div>
       </div>
 
-      {/* Main Rapid Input Form with Strict Field Validation */}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        {/* Line 1: Description & Amount */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-2.5 items-start">
+      {/* Main Rapid Input Form — Tight 2-Row Ergonomic Flow */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        {/* Row 1: Description (flex-1) + Amount (w-36 to w-44) */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5">
           {/* Description */}
-          <div className="sm:col-span-7">
+          <div className="flex-1 min-w-0">
             <div className="relative">
               <input
                 ref={descInputRef}
+                data-expense-description="true"
                 type="text"
-                required
                 disabled={isMonthLocked}
                 maxLength={MAX_DESCRIPTION_LENGTH}
                 value={description}
-                onBlur={() => setTouched((p) => ({ ...p, description: true }))}
-                onChange={(e) => {
-                  setDescription(e.target.value);
-                  setTouched((p) => ({ ...p, description: true }));
+                onKeyDown={handleDescriptionKeyDown}
+                onBlur={() => {
+                  if (dirty.description) {
+                    setBlurred((p) => ({ ...p, description: true }));
+                  }
                 }}
-                placeholder={isMonthLocked ? 'Locked (no typing allowed)' : 'What did you spend on? (min 3 chars)'}
-                className={`w-full bg-zinc-950/90 border rounded-lg px-3 py-2 pr-14 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-                  touched.description && validation.errors.description
-                    ? 'border-rose-500/80 focus:ring-1 focus:ring-rose-500'
-                    : 'border-zinc-800 focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700'
+                onChange={(e) => handleDescriptionChange(e.target.value)}
+                placeholder={
+                  isMonthLocked
+                    ? 'Locked (no typing allowed)'
+                    : 'What did you spend on? (e.g. Lunch, Tricycle, Grab)'
+                }
+                className={`w-full h-11 bg-zinc-950/90 border rounded-lg px-3.5 pr-14 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  showDescError
+                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-zinc-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
               />
               <span
-                className={`absolute right-2.5 top-2.5 text-[10px] font-mono select-none ${
+                className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono select-none ${
                   trimmedDescLen > 0 && trimmedDescLen < MIN_DESCRIPTION_LENGTH
                     ? 'text-rose-400 font-semibold'
                     : trimmedDescLen >= MAX_DESCRIPTION_LENGTH - 5
@@ -459,7 +621,7 @@ export default function ExpenseForm({
               </span>
             </div>
 
-            {touched.description && validation.errors.description && (
+            {showDescError && (
               <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{validation.errors.description}</span>
@@ -468,35 +630,41 @@ export default function ExpenseForm({
           </div>
 
           {/* Amount */}
-          <div className="sm:col-span-5">
+          <div className="w-full sm:w-40 md:w-44 shrink-0">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-mono text-sm select-none">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-mono text-sm select-none">
                 ₱
               </span>
               <input
+                ref={amountInputRef}
                 type="number"
                 step="0.01"
                 min="0.01"
                 max={MAX_SINGLE_EXPENSE_AMOUNT}
-                required
                 disabled={isMonthLocked}
                 value={amount}
-                onKeyDown={blockInvalidAmountKeys}
-                onBlur={() => setTouched((p) => ({ ...p, amount: true }))}
+                onKeyDown={handleAmountKeyDown}
+                onBlur={() => {
+                  if (dirty.amount) {
+                    setBlurred((p) => ({ ...p, amount: true }));
+                  }
+                }}
                 onChange={(e) => {
                   setAmount(e.target.value);
-                  setTouched((p) => ({ ...p, amount: true }));
+                  if (e.target.value.length > 0) {
+                    setDirty((p) => ({ ...p, amount: true }));
+                  }
                 }}
                 placeholder="0.00"
-                className={`w-full bg-zinc-950/90 border rounded-lg pl-7 pr-3 py-2 text-sm font-mono text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
-                  touched.amount && validation.errors.amount
-                    ? 'border-rose-500/80 focus:ring-1 focus:ring-rose-500'
-                    : 'border-zinc-800 focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700'
+                className={`w-full h-11 bg-zinc-950/90 border rounded-lg pl-7 pr-3 text-sm font-mono text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
+                  showAmountError
+                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-zinc-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
               />
             </div>
 
-            {touched.amount && validation.errors.amount && (
+            {showAmountError && (
               <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{validation.errors.amount}</span>
@@ -505,123 +673,105 @@ export default function ExpenseForm({
           </div>
         </div>
 
-        {/* Line 2: Category, Date & Time */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-2.5 items-start">
-          {/* Category Dropdown */}
-          <div className="sm:col-span-4">
-            <select
-              value={category}
-              disabled={isMonthLocked}
-              onChange={(e) => setCategory(e.target.value as Category)}
-              className="w-full bg-zinc-950/90 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+        {/* Row 2: One-Tap Category Pills + Inline Date & Time Inputs */}
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-2.5">
+          {/* Fast One-Tap Category Pills (No duplicate dropdown) */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            {CATEGORIES.map((cat) => {
+              const config = CATEGORY_CONFIG[cat];
+              const isSelected = category === cat;
+              const isAutoMatched = isSelected && autoSuggestedCategory === cat && !manualCategorySelected;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  disabled={isMonthLocked}
+                  onClick={() => handleCategorySelect(cat)}
+                  className={`inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isSelected
+                      ? `${config.color} border-current font-medium shadow-sm`
+                      : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                  }`}
+                >
+                  <span>{cat}</span>
+                  {isAutoMatched && (
+                    <Sparkles className="w-2.5 h-2.5 opacity-80" aria-label="Auto-suggested category" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Date Picker (Strict min: 2026-11-01, Strict max: effectiveMaxDate) */}
-          <div className="sm:col-span-4">
-            <input
-              type="date"
-              min="2026-11-01"
-              max={effectiveMaxDate}
-              disabled={isMonthLocked}
-              value={date}
-              onBlur={() => setTouched((p) => ({ ...p, date: true }))}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setTouched((p) => ({ ...p, date: true }));
-              }}
-              className={`w-full bg-zinc-950/90 border rounded-lg px-3 py-2 text-sm font-mono text-zinc-300 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                touched.date && validation.errors.date
-                  ? 'border-rose-500/80 focus:ring-1 focus:ring-rose-500'
-                  : 'border-zinc-800 focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700'
-              }`}
-            />
-            {touched.date && validation.errors.date && (
-              <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
-                <AlertCircle className="w-3 h-3 shrink-0" />
-                <span>{validation.errors.date}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Timing Input: Fully enabled for past dates (00:00-23:59), capped at current time if today */}
-          <div className="sm:col-span-4">
-            <input
-              type="time"
-              disabled={isMonthLocked}
-              max={date === activeDate ? currentLocalTime : undefined}
-              value={time}
-              title={
-                date === activeDate
-                  ? `Time of expense (up to current time: ${formatTimeDisplay(currentLocalTime)})`
-                  : 'Time of expense (00:00 to 23:59)'
-              }
-              onBlur={() => setTouched((p) => ({ ...p, time: true }))}
-              onChange={(e) => {
-                setTime(e.target.value);
-                setTouched((p) => ({ ...p, time: true }));
-              }}
-              className={`w-full bg-zinc-950/90 border rounded-lg px-3 py-2 text-sm font-mono text-zinc-300 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                touched.time && validation.errors.time
-                  ? 'border-rose-500/80 focus:ring-1 focus:ring-rose-500'
-                  : 'border-zinc-800 focus:ring-1 focus:ring-zinc-600 focus:border-zinc-700'
-              }`}
-            />
-            {touched.time && validation.errors.time && (
-              <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
-                <AlertCircle className="w-3 h-3 shrink-0" />
-                <span>{validation.errors.time}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Helper Caption Notice: Effective November 1, 2026 */}
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 pt-0.5">
-          <Info className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Effective November 1, 2026 — Expense logging and schedule tracking start from Nov 1, 2026 onward.</span>
-        </div>
-
-        {/* Quick Category Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] text-zinc-500 hidden sm:inline mr-1">
-            Category:
-          </span>
-          {CATEGORIES.map((cat) => {
-            const config = CATEGORY_CONFIG[cat];
-            const isSelected = category === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
+          {/* Inline Date & Time Pickers */}
+          <div className="grid grid-cols-2 sm:flex sm:items-start gap-2 shrink-0">
+            {/* Date Picker (Strict min: 2026-11-01, Strict max: effectiveMaxDate) */}
+            <div className="sm:w-[152px]">
+              <input
+                type="date"
+                min="2026-11-01"
+                max={effectiveMaxDate}
                 disabled={isMonthLocked}
-                onClick={() => setCategory(cat)}
-                className={`text-xs px-2.5 py-1 rounded-md transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isSelected
-                    ? `${config.color} border-current font-medium shadow-sm`
-                    : 'bg-zinc-950/50 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                value={date}
+                onBlur={() => setDirty((p) => ({ ...p, date: true }))}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  setDirty((p) => ({ ...p, date: true }));
+                }}
+                className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  showDateError
+                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+              />
+              {showDateError && (
+                <div className="flex items-center gap-1 text-rose-400 text-[11px] mt-1 animate-in fade-in">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{validation.errors.date}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Timing Input: Enabled 00:00–23:59 for past dates, capped at current time if today */}
+            <div className="sm:w-[128px]">
+              <input
+                type="time"
+                disabled={isMonthLocked}
+                max={date === activeDate ? currentLocalTime : undefined}
+                value={time}
+                title={
+                  date === activeDate
+                    ? `Time of expense (up to current time: ${formatTimeDisplay(currentLocalTime)})`
+                    : 'Time of expense (00:00 to 23:59)'
+                }
+                onBlur={() => setDirty((p) => ({ ...p, time: true }))}
+                onChange={(e) => {
+                  setTime(e.target.value);
+                  setDirty((p) => ({ ...p, time: true }));
+                }}
+                className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  showTimeError
+                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                }`}
+              />
+              {showTimeError && (
+                <div className="flex items-center gap-1 text-rose-400 text-[11px] mt-1 animate-in fade-in">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{validation.errors.time}</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Primary Full-Width Emerald Green Submit Button */}
-        <div className="pt-2">
+        <div className="pt-1 space-y-2">
           <button
             type="submit"
             disabled={!validation.isValid || isMonthLocked}
             className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${
               !validation.isValid || isMonthLocked
-                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed opacity-50 shadow-none'
+                ? 'bg-zinc-800/90 text-zinc-500 cursor-not-allowed opacity-60 shadow-none'
                 : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 active:scale-[0.99] shadow-emerald-950/40'
             }`}
           >
@@ -645,8 +795,16 @@ export default function ExpenseForm({
               </>
             )}
           </button>
+
+          {/* Subtle Single-Line Caption Below Submit Button */}
+          <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 text-center">
+            <Info className="w-3 h-3 text-emerald-500/70 shrink-0" />
+            <span>
+              Effective November 1, 2026 — Expense logging and schedule tracking start from Nov 1, 2026 onward.
+            </span>
+          </p>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

@@ -140,8 +140,11 @@ function ExpenseTrackerApp() {
     setIsFormOpen(true);
     setTimeout(() => {
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const input = formRef.current?.querySelector('input');
-      input?.focus();
+      const descInput =
+        formRef.current?.querySelector<HTMLInputElement>(
+          'input[data-expense-description="true"]'
+        ) || formRef.current?.querySelector('input');
+      descInput?.focus();
     }, 60);
   }, []);
 
@@ -970,8 +973,8 @@ function ExpenseTrackerApp() {
             {/* 2-Column Responsive Layout: Left Stream & Right Sidebar */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Main Stream (Col 8 on Desktop) */}
-              <div className="lg:col-span-8 space-y-6">
-                {/* Frictionless Quick-Add Bar with Strict Field Validation */}
+              <div className="lg:col-span-8 space-y-7">
+                {/* Primary Workspace: Log New Expense */}
                 <div ref={formRef}>
                   <ExpenseForm
                     onAddExpense={handleAddExpense}
@@ -983,7 +986,7 @@ function ExpenseTrackerApp() {
                   />
                 </div>
 
-                {/* Itemized Ledger with Inline Edit, Date Grouping & Date Locks */}
+                {/* Secondary Workspace: Transaction History */}
                 <ExpenseList
                   expenses={expenses}
                   onUpdateExpense={handleUpdateExpense}
