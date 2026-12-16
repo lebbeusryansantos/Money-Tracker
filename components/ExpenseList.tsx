@@ -470,7 +470,7 @@ export default function ExpenseList({
             <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
               {searchQuery || selectedCategory !== 'All'
                 ? 'Try clearing your keyword search or category filter.'
-                : 'No expenses logged for this month yet. Add your first entry on the left!'}
+                : 'No expenses logged for this month yet. Add your first entry above!'}
             </p>
             {(searchQuery || selectedCategory !== 'All') && (
               <button
