@@ -1,103 +1,143 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root,
 :root[data-mood="mint"] {
+  --background: #F6F8FB;
+  --foreground: #0f172a;
+  --hero-gradient: linear-gradient(135deg, #10b981 0%, #14b8a6 52%, #06b6d4 100%);
+  --accent-primary: #059669;
+  --accent-mid: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+  --accent-border: rgba(16, 185, 129, 0.30);
+  --accent-ring: rgba(16, 185, 129, 0.24);
+  --accent-glow: rgba(16, 185, 129, 0.30);
+  --wash-1: rgba(16, 185, 129, 0.14);
+  --wash-2: rgba(56, 189, 248, 0.14);
+  --cta-gradient: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+  --cta-gradient-hover: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+  color-scheme: light;
+}
+
+:root[data-mood="lavender"],
+:root[data-mood="violet"] {
+  --hero-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #d946ef 100%);
+  --accent-primary: #6366f1;
+  --accent-mid: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.12);
+  --accent-border: rgba(139, 92, 246, 0.32);
+  --accent-ring: rgba(139, 92, 246, 0.24);
+  --accent-glow: rgba(139, 92, 246, 0.32);
+  --wash-1: rgba(139, 92, 246, 0.14);
+  --wash-2: rgba(99, 102, 241, 0.14);
+  --cta-gradient: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  --cta-gradient-hover: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+}
+
+:root[data-mood="coral"],
+:root[data-mood="sunset"] {
+  --hero-gradient: linear-gradient(135deg, #f97316 0%, #f43f5e 52%, #ec4899 100%);
+  --accent-primary: #ea580c;
+  --accent-mid: #f43f5e;
+  --accent-soft: rgba(244, 63, 94, 0.12);
+  --accent-border: rgba(244, 63, 94, 0.30);
+  --accent-ring: rgba(244, 63, 94, 0.24);
+  --accent-glow: rgba(244, 63, 94, 0.30);
+  --wash-1: rgba(251, 146, 60, 0.16);
+  --wash-2: rgba(244, 63, 94, 0.13);
+  --cta-gradient: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
+  --cta-gradient-hover: linear-gradient(135deg, #ea580c 0%, #be123c 100%);
+}
+
+/* Optional Dark Mode Override */
+:root.dark {
   --background: #09090b;
   --foreground: #f4f4f5;
-  --accent-primary: #34d399;
-  --accent-secondary: #2dd4bf;
-  --accent-strong: #10b981;
-  --accent-glow: rgba(16, 185, 129, 0.38);
-  --accent-soft: rgba(16, 185, 129, 0.16);
-  --accent-border: rgba(52, 211, 153, 0.40);
-  --aurora-1: rgba(16, 185, 129, 0.25);
-  --aurora-2: rgba(20, 184, 166, 0.22);
-  --aurora-3: rgba(6, 182, 212, 0.16);
-  --cta-gradient: linear-gradient(135deg, #34d399 0%, #14b8a6 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #6ee7b7 0%, #2dd4bf 100%);
   color-scheme: dark;
 }
 
-:root[data-mood="violet"] {
-  --accent-primary: #a78bfa;
-  --accent-secondary: #818cf8;
-  --accent-strong: #8b5cf6;
-  --accent-glow: rgba(139, 92, 246, 0.42);
-  --accent-soft: rgba(139, 92, 246, 0.18);
-  --accent-border: rgba(167, 139, 250, 0.44);
-  --aurora-1: rgba(139, 92, 246, 0.26);
-  --aurora-2: rgba(99, 102, 241, 0.23);
-  --aurora-3: rgba(192, 132, 252, 0.17);
-  --cta-gradient: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #c4b5fd 0%, #818cf8 100%);
+:root.dark[data-mood="mint"] {
+  --accent-primary: #34d399;
+  --wash-1: rgba(16, 185, 129, 0.22);
+  --wash-2: rgba(20, 184, 166, 0.18);
 }
 
-:root[data-mood="sunset"] {
-  --accent-primary: #fbbf24;
-  --accent-secondary: #fb7185;
-  --accent-strong: #f59e0b;
-  --accent-glow: rgba(245, 158, 11, 0.40);
-  --accent-soft: rgba(245, 158, 11, 0.17);
-  --accent-border: rgba(251, 191, 36, 0.42);
-  --aurora-1: rgba(245, 158, 11, 0.25);
-  --aurora-2: rgba(244, 63, 94, 0.22);
-  --aurora-3: rgba(251, 146, 60, 0.16);
-  --cta-gradient: linear-gradient(135deg, #fbbf24 0%, #fb7185 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #fcd34d 0%, #fda4af 100%);
+:root.dark[data-mood="lavender"],
+:root.dark[data-mood="violet"] {
+  --accent-primary: #a78bfa;
+  --wash-1: rgba(139, 92, 246, 0.24);
+  --wash-2: rgba(99, 102, 241, 0.20);
+}
+
+:root.dark[data-mood="coral"],
+:root.dark[data-mood="sunset"] {
+  --accent-primary: #fb923c;
+  --wash-1: rgba(249, 115, 22, 0.22);
+  --wash-2: rgba(244, 63, 94, 0.20);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html,
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
-/* Tactile Glassmorphic Surface */
-.glass-card {
-  background-color: rgba(24, 24, 27, 0.60);
+/* Warm Daylight Bento Card Elevation */
+.bento-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(203, 213, 225, 0.95);
+  box-shadow: 0 8px 30px -6px rgba(15, 23, 42, 0.08);
+}
+
+.dark .bento-card {
+  background-color: rgba(24, 24, 27, 0.78);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px -12px rgba(0, 0, 0, 0.65);
-  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px -10px rgba(0, 0, 0, 0.6);
 }
 
-.glass-card:hover {
+.dark .bento-card:hover {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-/* Hero Metallic-to-Accent Typography */
-.hero-gradient-text {
-  background-image: linear-gradient(135deg, #ffffff 0%, #f4f4f5 45%, var(--accent-primary) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Vibrant Mood Hero Card */
+.hero-bento-card {
+  background-image: var(--hero-gradient);
+  box-shadow: 0 16px 40px -12px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  transition: background-image 300ms ease, box-shadow 300ms ease;
 }
 
 /* Active Mood Input Focus Ring */
 .accent-input:focus {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent-mid);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-/* Primary Mood CTA Button */
+/* Vibrant Mood CTA Button */
 .cta-accent-btn {
   background-image: var(--cta-gradient);
-  box-shadow: 0 0 28px -4px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+  box-shadow: 0 10px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.30);
 }
 
 .cta-accent-btn:hover:not(:disabled) {
   background-image: var(--cta-gradient-hover);
-  box-shadow: 0 0 36px -2px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+  box-shadow: 0 12px 28px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.40);
 }
 
 /* Subtle Entrance & Tactile Feedback Keyframes */
@@ -121,7 +161,7 @@ body {
     box-shadow: 0 0 0 0 var(--accent-glow);
   }
   50% {
-    box-shadow: 0 0 0 5px var(--accent-glow);
+    box-shadow: 0 0 0 4px var(--accent-glow);
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
@@ -139,19 +179,27 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }
 
-/* Utility to hide scrollbar cleanly without unsupported compat warnings */
+/* Utility to hide scrollbar cleanly */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -164,16 +212,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ensure native date & time picker icons render cleanly in white on dark inputs */
+/* Native date & time pickers follow active Light / Dark theme cleanly */
 input[type="date"],
 input[type="time"] {
+  color-scheme: light;
+}
+
+.dark input[type="date"],
+.dark input[type="time"] {
   color-scheme: dark;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.9;
+  opacity: 0.75;
   transition: opacity 150ms ease;
 }
 

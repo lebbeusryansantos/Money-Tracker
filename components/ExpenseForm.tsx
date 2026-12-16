@@ -38,6 +38,11 @@ import {
   ChevronUp,
   Info,
   Sparkles,
+  UtensilsCrossed,
+  Car,
+  ShoppingBag,
+  Film,
+  MoreHorizontal,
 } from 'lucide-react';
 
 interface ExpenseFormProps {
@@ -86,6 +91,23 @@ function suggestCategoryFromDescription(text: string): Category | null {
     }
   }
   return null;
+}
+
+function getSmallCategoryIcon(cat: Category) {
+  switch (cat) {
+    case 'Food':
+      return <UtensilsCrossed className="w-3 h-3 shrink-0" />;
+    case 'Transportation':
+      return <Car className="w-3 h-3 shrink-0" />;
+    case 'Shopping':
+      return <ShoppingBag className="w-3 h-3 shrink-0" />;
+    case 'Entertainment':
+      return <Film className="w-3 h-3 shrink-0" />;
+    case 'Utilities':
+      return <Zap className="w-3 h-3 shrink-0" />;
+    default:
+      return <MoreHorizontal className="w-3 h-3 shrink-0" />;
+  }
 }
 
 export default function ExpenseForm({
@@ -391,13 +413,10 @@ export default function ExpenseForm({
   // Collapsed View (Allows user to hide form and use sticky bottom bar)
   if (!isOpen) {
     return (
-      <div
-        className="glass-card rounded-xl p-3.5 sm:p-4 flex items-center justify-between"
-        style={{ borderColor: 'var(--accent-border)' }}
-      >
-        <div className="flex items-center gap-2.5 text-xs text-zinc-300">
+      <div className="bento-card rounded-3xl p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3 text-xs">
           <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center border"
+            className="w-9 h-9 rounded-2xl flex items-center justify-center border"
             style={{
               backgroundColor: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
@@ -407,23 +426,22 @@ export default function ExpenseForm({
             <PlusCircle className="w-4 h-4" />
           </div>
           <div>
-            <div className="font-semibold text-zinc-100">Log New Expense (Collapsed)</div>
-            <div className="text-[11px] text-zinc-500">Tap Expand or use + Quick Log when scrolling</div>
+            <div className="font-bold text-slate-900 dark:text-zinc-100">
+              Log New Expense
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Form collapsed — tap to add an entry
+            </div>
           </div>
         </div>
         {onToggleOpen && (
           <button
             type="button"
             onClick={onToggleOpen}
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--accent-border)',
-              color: 'var(--accent-primary)',
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer"
+            className="cta-accent-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
           >
             <ChevronDown className="w-3.5 h-3.5" />
-            <span>Expand Form</span>
+            <span>Expand</span>
           </button>
         )}
       </div>
@@ -433,49 +451,38 @@ export default function ExpenseForm({
   return (
     <section
       aria-label="Log New Expense"
-      style={
-        isMonthLocked
-          ? undefined
-          : {
-              borderColor: 'var(--accent-border)',
-              borderTopColor: 'var(--accent-primary)',
-            }
-      }
-      className={`rounded-xl border p-4 sm:p-5 backdrop-blur-md transition-all duration-200 ${
-        isMonthLocked
-          ? 'bg-zinc-950/80 border-amber-500/20 opacity-70'
-          : 'glass-card border-t-2'
+      className={`bento-card rounded-3xl overflow-hidden transition-all duration-200 ${
+        isMonthLocked ? 'opacity-75' : ''
       }`}
     >
-      {/* Distinct Primary Workspace Header */}
-      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.07]">
+      {/* Soft Mood-Tinted Header Strip */}
+      <div
+        className="px-5 py-3.5 flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/10"
+        style={{ backgroundColor: 'var(--accent-soft)' }}
+      >
         <div className="flex items-center gap-2.5">
           <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center border shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--accent-border)',
-              color: 'var(--accent-primary)',
-            }}
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0"
+            style={{ backgroundImage: 'var(--cta-gradient)' }}
           >
             <PlusCircle className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-zinc-100 tracking-tight leading-tight">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-zinc-50 tracking-tight leading-tight">
               Log New Expense
             </h2>
-            <p className="text-[11px] text-zinc-500 hidden sm:block">
-              Type description → Enter → Amount → Enter to log instantly
+            <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+              Description → Enter → Amount → Enter
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {!isMonthLocked && (
             <button
               type="button"
               onClick={() => setIsManagingPresets(!isManagingPresets)}
-              className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-md hover:bg-zinc-800/60 transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white px-2.5 py-1 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
             >
               <SlidersHorizontal className="w-3 h-3" />
               <span>{isManagingPresets ? 'Done' : 'Presets'}</span>
@@ -487,265 +494,276 @@ export default function ExpenseForm({
               type="button"
               onClick={onToggleOpen}
               title="Collapse expense form"
-              className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-md bg-zinc-800/60 border border-zinc-700/60 transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white p-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
             >
-              <ChevronUp className="w-3 h-3" />
-              <span className="hidden sm:inline">Collapse</span>
+              <ChevronUp className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* January 2027 Strict Lockdown Notice */}
-      {isMonthLocked && (
-        <div className="mb-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-xs text-amber-300">
-          <Lock className="w-4 h-4 text-amber-400 shrink-0" />
-          <span className="font-medium">
-            January 2027 onwards is strictly locked (Read-Only). You are not allowed to type anything or access any buttons in this period.
-          </span>
-        </div>
-      )}
-
-      {/* Compact One-Tap Quick Presets Strip */}
-      <div className="mb-4">
-        {/* Preset management drawer */}
-        {!isMonthLocked && isManagingPresets && (
-          <div className="p-3 mb-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-300">Manage Quick Presets</span>
-              <button
-                type="button"
-                onClick={handleResetPresets}
-                className="text-[11px] text-zinc-500 hover:text-zinc-300 underline cursor-pointer"
-              >
-                Reset to default
-              </button>
-            </div>
-
-            {/* Existing presets pills with delete */}
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
-              {presets.map((p) => (
-                <span
-                  key={p.id}
-                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300"
-                >
-                  {p.label}
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePreset(p.id)}
-                    className="text-zinc-500 hover:text-rose-400 ml-1 cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-
-            {/* Add new preset form */}
-            <form onSubmit={handleAddPreset} className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800/80">
-              <input
-                type="text"
-                placeholder="Name (e.g. Tricycle)"
-                value={newPresetLabel}
-                onChange={(e) => setNewPresetLabel(e.target.value)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 flex-1 min-w-[120px] focus:outline-none focus:border-emerald-500"
-              />
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="₱ Amount"
-                value={newPresetAmount}
-                onKeyDown={blockInvalidAmountKeys}
-                onChange={(e) => setNewPresetAmount(e.target.value)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-zinc-100 w-24 focus:outline-none focus:border-emerald-500 font-mono"
-              />
-              <select
-                value={newPresetCat}
-                onChange={(e) => setNewPresetCat(e.target.value as Category)}
-                className="text-xs bg-zinc-900 border border-zinc-800 rounded px-2 py-1.5 text-zinc-300 focus:outline-none focus:border-emerald-500 cursor-pointer"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded hover:bg-emerald-500/30 font-medium transition-colors cursor-pointer"
-              >
-                + Add Preset
-              </button>
-            </form>
+      {/* Form Body */}
+      <div className="p-5 space-y-4">
+        {/* January 2027 Strict Lockdown Notice */}
+        {isMonthLocked && (
+          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
+            <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="font-semibold">
+              January 2027 onwards is strictly locked (Read-Only). Logging and editing are disabled.
+            </span>
           </div>
         )}
 
-        {/* Presets Horizontal Scrollable Carousel — Category-Tinted Pills with Hover Lift & Tap Flash */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
-          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 font-medium shrink-0 pr-1">
-            <Zap className="w-3 h-3 text-amber-400" />
-            <span className="hidden sm:inline">Quick:</span>
-          </span>
-          {presets.map((preset) => {
-            const config = CATEGORY_CONFIG[preset.category];
-            const isFlashing = flashedPresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                disabled={isMonthLocked}
-                onClick={() => handlePresetClick(preset)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:brightness-115 active:scale-[0.97] cursor-pointer group disabled:opacity-40 disabled:cursor-not-allowed ${config.color} ${
-                  isFlashing ? 'animate-preset-flash brightness-125' : ''
-                }`}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: config.accentHex,
-                    boxShadow: `0 0 6px ${config.glowHex}`,
-                  }}
-                />
-                <span className="font-sans font-medium text-zinc-100 group-hover:text-white">
-                  {preset.label}
+        {/* Colorful Pastel One-Tap Quick Presets */}
+        <div>
+          {/* Preset management drawer */}
+          {!isMonthLocked && isManagingPresets && (
+            <div className="p-3.5 mb-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-white/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">
+                  Manage Quick Presets
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                <button
+                  type="button"
+                  onClick={handleResetPresets}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200 underline cursor-pointer"
+                >
+                  Reset defaults
+                </button>
+              </div>
 
-      {/* Main Rapid Input Form — Tight 2-Row Ergonomic Flow */}
-      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
-        {/* Row 1: Description (flex-1) + Amount (w-36 to w-44) */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5">
-          {/* Description */}
-          <div className="flex-1 min-w-0">
-            <div className="relative">
-              <input
-                ref={descInputRef}
-                data-expense-description="true"
-                type="text"
-                disabled={isMonthLocked}
-                maxLength={MAX_DESCRIPTION_LENGTH}
-                value={description}
-                onKeyDown={handleDescriptionKeyDown}
-                onBlur={() => {
-                  if (dirty.description) {
-                    setBlurred((p) => ({ ...p, description: true }));
-                  }
-                }}
-                onChange={(e) => handleDescriptionChange(e.target.value)}
-                placeholder={
-                  isMonthLocked
-                    ? 'Locked (no typing allowed)'
-                    : 'What did you spend on? (e.g. Lunch, Tricycle, Grab)'
-                }
-                className={`w-full h-11 bg-zinc-950/90 border rounded-lg px-3.5 pr-14 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-                  showDescError
-                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-white/[0.10] accent-input'
-                }`}
-              />
-              <span
-                className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono select-none ${
-                  trimmedDescLen > 0 && trimmedDescLen < MIN_DESCRIPTION_LENGTH
-                    ? 'text-rose-400 font-semibold'
-                    : trimmedDescLen >= MAX_DESCRIPTION_LENGTH - 5
-                    ? 'text-amber-400 font-semibold'
-                    : 'text-zinc-500'
-                }`}
+              <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                {presets.map((p) => (
+                  <span
+                    key={p.id}
+                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300"
+                  >
+                    {p.label}
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePreset(p.id)}
+                      className="text-slate-400 hover:text-rose-500 ml-1 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleAddPreset}
+                className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10"
               >
-                {trimmedDescLen}/{MAX_DESCRIPTION_LENGTH}
-              </span>
+                <input
+                  type="text"
+                  placeholder="Name (e.g. Tricycle)"
+                  value={newPresetLabel}
+                  onChange={(e) => setNewPresetLabel(e.target.value)}
+                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-zinc-100 flex-1 min-w-[110px] focus:outline-none accent-input"
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="₱ Amt"
+                  value={newPresetAmount}
+                  onKeyDown={blockInvalidAmountKeys}
+                  onChange={(e) => setNewPresetAmount(e.target.value)}
+                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-zinc-100 w-20 focus:outline-none accent-input font-mono"
+                />
+                <select
+                  value={newPresetCat}
+                  onChange={(e) => setNewPresetCat(e.target.value as Category)}
+                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2 py-1.5 text-slate-700 dark:text-zinc-200 focus:outline-none accent-input cursor-pointer"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="cta-accent-btn text-xs text-white px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer"
+                >
+                  + Add
+                </button>
+              </form>
             </div>
+          )}
 
-            {showDescError && (
-              <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
-                <AlertCircle className="w-3 h-3 shrink-0" />
-                <span>{validation.errors.description}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Amount */}
-          <div className="w-full sm:w-40 md:w-44 shrink-0">
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-mono text-sm select-none">
-                ₱
-              </span>
-              <input
-                ref={amountInputRef}
-                type="number"
-                step="0.01"
-                min="0.01"
-                max={MAX_SINGLE_EXPENSE_AMOUNT}
-                disabled={isMonthLocked}
-                value={amount}
-                onKeyDown={handleAmountKeyDown}
-                onBlur={() => {
-                  if (dirty.amount) {
-                    setBlurred((p) => ({ ...p, amount: true }));
-                  }
-                }}
-                onChange={(e) => {
-                  setAmount(e.target.value);
-                  if (e.target.value.length > 0) {
-                    setDirty((p) => ({ ...p, amount: true }));
-                  }
-                }}
-                placeholder="0.00"
-                className={`w-full h-11 bg-zinc-950/90 border rounded-lg pl-7 pr-3 text-sm font-mono text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
-                  showAmountError
-                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-white/[0.10] accent-input'
-                }`}
-              />
-            </div>
-
-            {showAmountError && (
-              <div className="flex items-center gap-1 text-rose-400 text-xs mt-1 animate-in fade-in">
-                <AlertCircle className="w-3 h-3 shrink-0" />
-                <span>{validation.errors.amount}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Row 2: One-Tap Category Pills + Inline Date & Time Inputs */}
-        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-2.5">
-          {/* Fast One-Tap Category Pills (No duplicate dropdown) */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            {CATEGORIES.map((cat) => {
-              const config = CATEGORY_CONFIG[cat];
-              const isSelected = category === cat;
-              const isAutoMatched = isSelected && autoSuggestedCategory === cat && !manualCategorySelected;
+          {/* Presets Horizontal Carousel */}
+          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 dark:text-zinc-500 shrink-0 pr-0.5">
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+            </span>
+            {presets.map((preset) => {
+              const config = CATEGORY_CONFIG[preset.category];
+              const isFlashing = flashedPresetId === preset.id;
               return (
                 <button
-                  key={cat}
+                  key={preset.id}
                   type="button"
                   disabled={isMonthLocked}
-                  onClick={() => handleCategorySelect(cat)}
-                  className={`inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
-                    isSelected
-                      ? `${config.color} border-current font-medium shadow-sm`
-                      : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                  onClick={() => handlePresetClick(preset)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${config.color} ${
+                    isFlashing ? 'animate-preset-flash' : ''
                   }`}
                 >
-                  <span>{cat}</span>
-                  {isAutoMatched && (
-                    <Sparkles className="w-2.5 h-2.5 opacity-80" aria-label="Auto-suggested category" />
-                  )}
+                  {getSmallCategoryIcon(preset.category)}
+                  <span>{preset.label}</span>
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* Inline Date & Time Pickers */}
-          <div className="grid grid-cols-2 sm:flex sm:items-start gap-2 shrink-0">
-            {/* Date Picker (Strict min: 2026-11-01, Strict max: effectiveMaxDate) */}
-            <div className="sm:w-[152px]">
+        {/* Main Rapid Input Form */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+          {/* Row 1: Description + Amount */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5">
+            {/* Description */}
+            <div className="flex-1 min-w-0">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+                Description
+              </label>
+              <div className="relative">
+                <input
+                  ref={descInputRef}
+                  data-expense-description="true"
+                  type="text"
+                  disabled={isMonthLocked}
+                  maxLength={MAX_DESCRIPTION_LENGTH}
+                  value={description}
+                  onKeyDown={handleDescriptionKeyDown}
+                  onBlur={() => {
+                    if (dirty.description) {
+                      setBlurred((p) => ({ ...p, description: true }));
+                    }
+                  }}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  placeholder={
+                    isMonthLocked ? 'Locked period' : 'Lunch, Tricycle, Grab...'
+                  }
+                  className={`w-full h-11 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-3.5 pr-12 text-sm font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                    showDescError
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                      : 'border-slate-200 dark:border-white/10 accent-input'
+                  }`}
+                />
+                <span
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono select-none ${
+                    trimmedDescLen > 0 && trimmedDescLen < MIN_DESCRIPTION_LENGTH
+                      ? 'text-rose-500 font-bold'
+                      : trimmedDescLen >= MAX_DESCRIPTION_LENGTH - 5
+                      ? 'text-amber-600 font-bold'
+                      : 'text-slate-400 dark:text-zinc-500'
+                  }`}
+                >
+                  {trimmedDescLen}/{MAX_DESCRIPTION_LENGTH}
+                </span>
+              </div>
+
+              {showDescError && (
+                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium animate-fade-slide-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{validation.errors.description}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Amount */}
+            <div className="w-full sm:w-36 shrink-0">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+                Amount
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-400 font-mono font-bold text-sm select-none">
+                  ₱
+                </span>
+                <input
+                  ref={amountInputRef}
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max={MAX_SINGLE_EXPENSE_AMOUNT}
+                  disabled={isMonthLocked}
+                  value={amount}
+                  onKeyDown={handleAmountKeyDown}
+                  onBlur={() => {
+                    if (dirty.amount) {
+                      setBlurred((p) => ({ ...p, amount: true }));
+                    }
+                  }}
+                  onChange={(e) => {
+                    setAmount(e.target.value);
+                    if (e.target.value.length > 0) {
+                      setDirty((p) => ({ ...p, amount: true }));
+                    }
+                  }}
+                  placeholder="0.00"
+                  className={`w-full h-11 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl pl-7 pr-3 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
+                    showAmountError
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                      : 'border-slate-200 dark:border-white/10 accent-input'
+                  }`}
+                />
+              </div>
+
+              {showAmountError && (
+                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium animate-fade-slide-in">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{validation.errors.amount}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2A: One-Tap Colorful Category Pills */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Category
+              </span>
+              {autoSuggestedCategory && !manualCategorySelected && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
+                  <Sparkles className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                  <span>Auto-matched</span>
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CATEGORIES.map((cat) => {
+                const config = CATEGORY_CONFIG[cat];
+                const isSelected = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    disabled={isMonthLocked}
+                    onClick={() => handleCategorySelect(cat)}
+                    className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                      isSelected
+                        ? `${config.color} font-bold shadow-xs ring-1 ring-current/30`
+                        : 'bg-slate-50 dark:bg-zinc-950/60 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/80 hover:text-slate-900 dark:hover:text-zinc-200 font-medium'
+                    }`}
+                  >
+                    {getSmallCategoryIcon(cat)}
+                    <span>{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Row 2B: Inline Date & Time Pickers */}
+          <div className="grid grid-cols-2 gap-2.5">
+            {/* Date Picker */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+                Date
+              </label>
               <input
                 type="date"
                 min="2026-11-01"
@@ -757,22 +775,25 @@ export default function ExpenseForm({
                   setDate(e.target.value);
                   setDirty((p) => ({ ...p, date: true }));
                 }}
-                className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full h-10 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-2.5 text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showDateError
-                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-white/[0.09] accent-input'
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-slate-200 dark:border-white/10 accent-input'
                 }`}
               />
               {showDateError && (
-                <div className="flex items-center gap-1 text-rose-400 text-[11px] mt-1 animate-in fade-in">
+                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-[11px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{validation.errors.date}</span>
                 </div>
               )}
             </div>
 
-            {/* Timing Input: Enabled 00:00–23:59 for past dates, capped at current time if today */}
-            <div className="sm:w-[128px]">
+            {/* Time Picker */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+                Time
+              </label>
               <input
                 type="time"
                 disabled={isMonthLocked}
@@ -788,63 +809,60 @@ export default function ExpenseForm({
                   setTime(e.target.value);
                   setDirty((p) => ({ ...p, time: true }));
                 }}
-                className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full h-10 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-2.5 text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showTimeError
-                    ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-white/[0.09] accent-input'
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                    : 'border-slate-200 dark:border-white/10 accent-input'
                 }`}
               />
               {showTimeError && (
-                <div className="flex items-center gap-1 text-rose-400 text-[11px] mt-1 animate-in fade-in">
+                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-[11px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{validation.errors.time}</span>
                 </div>
               )}
             </div>
           </div>
-        </div>
 
-        {/* Primary Full-Width Luminous Mood-Accent Submit Button */}
-        <div className="pt-1 space-y-2">
-          <button
-            type="submit"
-            disabled={!validation.isValid || isMonthLocked}
-            className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
-              !validation.isValid || isMonthLocked
-                ? 'bg-zinc-800/80 border border-white/[0.06] text-zinc-500 cursor-not-allowed opacity-60 shadow-none'
-                : 'cta-accent-btn text-zinc-950 active:scale-[0.98]'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-zinc-950 stroke-[2.5]" />
-                <span className="font-bold">Added to Ledger!</span>
-              </>
-            ) : isMonthLocked ? (
-              <>
-                <Lock className="w-4 h-4 text-zinc-500" />
-                <span>January 2027 Onwards Locked</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4 text-zinc-950 stroke-[3]" />
-                <span>Log Expense</span>
-                <span className="text-xs text-zinc-900 font-mono hidden sm:inline ml-1 opacity-75">
-                  ↵
-                </span>
-              </>
-            )}
-          </button>
+          {/* Primary Full-Width Vibrant Gradient CTA Button */}
+          <div className="pt-1 space-y-2">
+            <button
+              type="submit"
+              disabled={!validation.isValid || isMonthLocked}
+              className={`w-full py-3 px-4 rounded-2xl font-bold text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
+                !validation.isValid || isMonthLocked
+                  ? 'bg-slate-100 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 text-slate-400 dark:text-zinc-500 cursor-not-allowed shadow-none'
+                  : 'cta-accent-btn text-white active:scale-[0.98]'
+              }`}
+            >
+              {justAdded ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-white stroke-[2.5]" />
+                  <span>Added to Ledger!</span>
+                </>
+              ) : isMonthLocked ? (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>January 2027 Onwards Locked</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <span>Log Expense</span>
+                  <span className="text-xs text-white/80 font-mono hidden sm:inline ml-0.5">
+                    ↵
+                  </span>
+                </>
+              )}
+            </button>
 
-          {/* Subtle Single-Line Caption Below Submit Button */}
-          <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 text-center">
-            <Info className="w-3 h-3 shrink-0 opacity-80" style={{ color: 'var(--accent-primary)' }} />
-            <span>
-              Effective November 1, 2026 — Expense logging and schedule tracking start from Nov 1, 2026 onward.
-            </span>
-          </p>
-        </div>
-      </form>
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 dark:text-zinc-500 text-center">
+              <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+              <span>Effective Nov 1, 2026 — Future dates &amp; Jan 2027+ locked.</span>
+            </p>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

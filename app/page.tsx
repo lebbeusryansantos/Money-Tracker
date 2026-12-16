@@ -860,242 +860,217 @@ function ExpenseTrackerApp() {
   // Prevent SSR flash / hydration discrepancy
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center space-y-3">
-        <div className="flex items-center gap-2.5 text-zinc-400 font-mono text-xs">
-          <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
-          <span>CONNECTING TO SUPABASE CLOUD...</span>
+      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090b] flex flex-col items-center justify-center space-y-3">
+        <div className="flex items-center gap-2.5 text-slate-500 dark:text-zinc-400 font-mono text-xs">
+          <Loader2 className="w-4 h-4 text-emerald-500 animate-spin" />
+          <span>LOADING TRACKER...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen bg-transparent isolate overflow-x-hidden text-zinc-100 pb-20 sm:pb-12">
-      {/* Luminous Ambient Aurora Mesh Glow (z-0 above #09090b body, behind z-10 content) */}
+    <div className="relative min-h-screen bg-transparent isolate overflow-x-hidden text-slate-900 dark:text-zinc-100 pb-24 sm:pb-14">
+      {/* Cheerful Pastel Ambient Corner Washes (z-0 above #F6F8FB / #09090b canvas, behind z-10 content) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
         <div
-          className="absolute -top-36 -left-24 w-[680px] h-[560px] rounded-full blur-3xl transition-all duration-700"
+          className="absolute -top-36 -left-24 w-[660px] h-[540px] rounded-full blur-3xl transition-all duration-700"
           style={{
-            background: 'radial-gradient(circle, var(--aurora-1) 0%, transparent 68%)',
+            background: 'radial-gradient(circle, var(--wash-1) 0%, transparent 70%)',
           }}
         />
         <div
-          className="absolute -top-28 -right-24 w-[640px] h-[540px] rounded-full blur-3xl transition-all duration-700"
+          className="absolute -top-28 -right-24 w-[640px] h-[520px] rounded-full blur-3xl transition-all duration-700"
           style={{
-            background: 'radial-gradient(circle, var(--aurora-2) 0%, transparent 68%)',
-          }}
-        />
-        <div
-          className="absolute top-28 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full blur-3xl transition-all duration-700"
-          style={{
-            background: 'radial-gradient(circle, var(--aurora-3) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--wash-2) 0%, transparent 70%)',
           }}
         />
       </div>
 
-      {/* Foreground Content Layer (z-10 above ambient aurora glow) */}
+      {/* Foreground Content Layer (z-10) */}
       <div className="relative z-10">
-      {/* Transient Toast Notification Banner */}
-      {toastMessage && (
-        <div
-          role="status"
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-lg border text-xs shadow-2xl backdrop-blur-md animate-fade-slide-in ${
-            toastMessage.variant === 'error'
-              ? 'bg-rose-950/90 border-rose-700/80 text-rose-200'
-              : toastMessage.variant === 'warning'
-              ? 'bg-amber-950/90 border-amber-700/80 text-amber-200'
-              : 'bg-zinc-900/90 border-white/[0.12] text-zinc-100'
-          }`}
-        >
-          {toastMessage.variant === 'error' ? (
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-          ) : toastMessage.variant === 'warning' ? (
-            <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-          )}
-          <span className="font-medium">{toastMessage.text}</span>
-        </div>
-      )}
+        {/* Transient Toast Notification Banner */}
+        {toastMessage && (
+          <div
+            role="status"
+            className={`fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs shadow-xl backdrop-blur-md animate-fade-slide-in ${
+              toastMessage.variant === 'error'
+                ? 'bg-rose-50/95 border-rose-200 text-rose-800 dark:bg-rose-950/95 dark:border-rose-700/80 dark:text-rose-200'
+                : toastMessage.variant === 'warning'
+                ? 'bg-amber-50/95 border-amber-200 text-amber-900 dark:bg-amber-950/95 dark:border-amber-700/80 dark:text-amber-200'
+                : 'bg-white/95 border-slate-200 text-slate-900 dark:bg-zinc-900/95 dark:border-white/15 dark:text-zinc-100'
+            }`}
+          >
+            {toastMessage.variant === 'error' ? (
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+            ) : toastMessage.variant === 'warning' ? (
+              <CloudOff className="w-4 h-4 text-amber-500 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+            )}
+            <span className="font-semibold">{toastMessage.text}</span>
+          </div>
+        )}
 
-      {/* Top Navigation Bar with Live Real-Time Clock, Mood Switcher & Cloud Sync Status */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-zinc-950/75 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
-          {/* Logo & Brand */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div
-              className="w-8 h-8 rounded-lg bg-zinc-900/90 border flex items-center justify-center font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-              style={{
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-primary)',
-                boxShadow: '0 0 16px -4px var(--accent-glow)',
-              }}
-            >
-              <WalletCards className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-sm tracking-tight text-white">
-                  TRACKER
-                </span>
-                <span
-                  className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded border"
+        {/* Floating Pill Header (sticky top-3 z-40) */}
+        <header className="sticky top-3 z-40 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto rounded-2xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_28px_-8px_rgba(0,0,0,0.65)]">
+            <div className="px-3.5 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
+              {/* Left: Colorful Rounded App Icon + Tracker Wordmark */}
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
                   style={{
-                    backgroundColor: 'var(--accent-soft)',
-                    color: 'var(--accent-primary)',
-                    borderColor: 'var(--accent-border)',
+                    backgroundImage: 'var(--cta-gradient)',
+                    boxShadow: '0 6px 16px -4px var(--accent-glow)',
                   }}
                 >
-                  PHP
-                </span>
+                  <WalletCards className="w-4 h-4" />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
+                    Tracker
+                  </span>
+                  <span
+                    className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-md border"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-primary)',
+                      borderColor: 'var(--accent-border)',
+                    }}
+                  >
+                    PHP
+                  </span>
+                </div>
+              </div>
+
+              {/* Center: LiveClockBadge (Desktop / Tablet) */}
+              <div className="hidden md:flex items-center">
+                <LiveClockBadge />
+              </div>
+
+              {/* Right: 3 Mood Dots, Light/Dark Toggle & Sync Status Pill */}
+              <div className="flex items-center gap-2 shrink-0">
+                <MoodSwitcher />
+                <AuthBar
+                  isOnline={isOnline}
+                  isSyncing={isSyncing}
+                  pendingCount={pendingCount}
+                  onManualSync={() => flushSyncQueue(true)}
+                />
               </div>
             </div>
-          </div>
 
-          {/* Center: Live Real-Time Date, Day & Clock (Desktop / Tablet) */}
-          <div className="hidden md:flex items-center gap-3">
-            <LiveClockBadge />
-            <div className="hidden xl:flex items-center gap-3 text-xs text-zinc-400 font-mono">
-              <span className="text-zinc-800">|</span>
-              <div>
-                Today:{' '}
-                <span className="text-zinc-100 font-medium tabular-nums">
-                  {formatCurrency(monthSummary.todayTotal)}
-                </span>
-              </div>
-              <span className="text-zinc-700">·</span>
-              <div>
-                Month:{' '}
-                <span className="text-zinc-100 font-medium tabular-nums">
-                  {formatCurrency(monthSummary.total)}
-                </span>
-              </div>
+            {/* Mobile Live Clock Sub-strip */}
+            <div className="md:hidden border-t border-slate-200/70 dark:border-white/10 px-3 py-1.5 flex items-center justify-center">
+              <LiveClockBadge />
             </div>
           </div>
+        </header>
 
-          {/* Right: 3-Mood Accent Switcher & Cloud Sync Status Indicator */}
-          <div className="flex items-center gap-2 shrink-0">
-            <MoodSwitcher />
-            <AuthBar
-              isOnline={isOnline}
-              isSyncing={isSyncing}
-              pendingCount={pendingCount}
-              onManualSync={() => flushSyncQueue(true)}
-            />
-          </div>
-        </div>
+        {/* Main Bento Dashboard Canvas */}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+          {isLoadingExpenses ? (
+            <div className="bento-card rounded-3xl p-8 flex items-center justify-center gap-2.5 text-xs font-mono text-slate-500 dark:text-zinc-400">
+              <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--accent-primary)' }} />
+              <span>Fetching your cloud transactions from Supabase...</span>
+            </div>
+          ) : (
+            <>
+              {/* Section 1 (Asymmetric Hero Bento) + Section 2 (College Term Weekly Ribbon) */}
+              <DashboardMetrics
+                summary={monthSummary}
+                selectedMonth={selectedMonth}
+                onSelectMonth={setSelectedMonth}
+                availableMonths={availableMonths}
+                todayDate={todayDate}
+              />
 
-        {/* Mobile Live Clock Sub-strip (visible below md breakpoint) */}
-        <div className="md:hidden border-t border-white/[0.06] bg-zinc-950/60 px-4 py-1.5 flex items-center justify-center">
-          <LiveClockBadge />
-        </div>
-      </header>
+              {/* Section 3 — Two-Column Main Workspace */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left Column (5 cols, Sticky on Desktop) — Action & Insights */}
+                <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+                  {/* 1. Log New Expense Card */}
+                  <div ref={formRef}>
+                    <ExpenseForm
+                      onAddExpense={handleAddExpense}
+                      onInstantToast={(msg) => showToast(msg, 'error')}
+                      currentDateISO={todayDate}
+                      selectedMonth={selectedMonth}
+                      isOpen={isFormOpen}
+                      onToggleOpen={() => setIsFormOpen((p) => !p)}
+                    />
+                  </div>
 
-      {/* Main Content Area: Renders Dashboard Directly Without Any Gate */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Loading Indicator (only shown when no local cache is available yet) */}
-        {isLoadingExpenses ? (
-          <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/60 p-6 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
-            <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
-            <span>Fetching your cloud transactions from Supabase...</span>
-          </div>
-        ) : (
-          <>
-            {/* Real-time Dashboard KPI Cards */}
-            <DashboardMetrics
-              summary={monthSummary}
-              selectedMonth={selectedMonth}
-              onSelectMonth={setSelectedMonth}
-              availableMonths={availableMonths}
-              todayDate={todayDate}
-            />
+                  {/* 2. Category Breakdown Card */}
+                  <CategoryBreakdown
+                    categories={monthSummary.categoryBreakdown}
+                    totalMonthlySpent={monthSummary.total}
+                  />
 
-            {/* 2-Column Responsive Layout: Left Stream & Right Sidebar */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Main Stream (Col 8 on Desktop) */}
-              <div className="lg:col-span-8 space-y-7">
-                {/* Primary Workspace: Log New Expense */}
-                <div ref={formRef}>
-                  <ExpenseForm
-                    onAddExpense={handleAddExpense}
-                    onInstantToast={(msg) => showToast(msg, 'error')}
-                    currentDateISO={todayDate}
+                  {/* 3. Compact Backup / Portability Toolbar */}
+                  <DataExportImport
+                    expenses={expenses}
+                    onImportExpenses={handleImportExpenses}
+                    onResetToDemo={handleResetToDemo}
+                    onClearAll={handleClearAll}
+                    onToast={(msg) => showToast(msg, 'success')}
+                  />
+
+                  {/* Subtle Keyboard & Sync Tips */}
+                  <div className="px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 dark:text-zinc-500">
+                    <span className="inline-flex items-center gap-1">
+                      <Command className="w-3 h-3" />
+                      <span>
+                        Press <kbd className="font-mono font-bold text-slate-600 dark:text-zinc-300">N</kbd> or{' '}
+                        <kbd className="font-mono font-bold text-slate-600 dark:text-zinc-300">/</kbd> to quick log
+                      </span>
+                    </span>
+                    <span>• Offline-first Supabase sync</span>
+                  </div>
+                </div>
+
+                {/* Right Column (7 cols) — Transaction History Feed */}
+                <div className="lg:col-span-7">
+                  <ExpenseList
+                    expenses={expenses}
+                    onUpdateExpense={handleUpdateExpense}
+                    onDeleteExpense={handleDeleteExpense}
                     selectedMonth={selectedMonth}
-                    isOpen={isFormOpen}
-                    onToggleOpen={() => setIsFormOpen((p) => !p)}
+                    onToast={(msg) => showToast(msg, 'error')}
+                    currentDateISO={todayDate}
                   />
                 </div>
-
-                {/* Secondary Workspace: Transaction History */}
-                <ExpenseList
-                  expenses={expenses}
-                  onUpdateExpense={handleUpdateExpense}
-                  onDeleteExpense={handleDeleteExpense}
-                  selectedMonth={selectedMonth}
-                  onToast={(msg) => showToast(msg, 'error')}
-                  currentDateISO={todayDate}
-                />
               </div>
+            </>
+          )}
+        </main>
 
-              {/* Sidebar (Col 4 on Desktop) */}
-              <div className="lg:col-span-4 space-y-6">
-                {/* Category Breakdown & Progress Bars */}
-                <CategoryBreakdown
-                  categories={monthSummary.categoryBreakdown}
-                  totalMonthlySpent={monthSummary.total}
-                />
-
-                {/* Data Management: Export CSV/JSON, Import, Reset */}
-                <DataExportImport
-                  expenses={expenses}
-                  onImportExpenses={handleImportExpenses}
-                  onResetToDemo={handleResetToDemo}
-                  onClearAll={handleClearAll}
-                  onToast={(msg) => showToast(msg, 'success')}
-                />
-
-                {/* Micro Quick Reference / Tips */}
-                <div className="glass-card rounded-xl p-4 space-y-2 text-xs text-zinc-400">
-                  <div className="flex items-center gap-1.5 text-zinc-200 font-medium">
-                    <Command className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
-                    <span>Offline-First Cloud Sync &amp; Rules</span>
-                  </div>
-                  <ul className="space-y-1 text-[11px] text-zinc-400/90 list-disc list-inside">
-                    <li>Connected to Supabase PostgreSQL table <span className="font-mono text-zinc-300">public.expenses</span>.</li>
-                    <li>Offline-first local cache auto-queues and syncs changes when back online.</li>
-                    <li>Press <span className="font-mono text-zinc-300">N</span> or <span className="font-mono text-zinc-300">/</span> anywhere to focus the expense logger.</li>
-                    <li>Future dates locked (`max={todayDate}`) with automatic midnight rollover.</li>
-                    <li>January 2027 onwards is strictly read-only and locked.</li>
-                  </ul>
-                </div>
-              </div>
+        {/* Mobile Sticky Quick Action Bar — Hidden when form is open or input/keyboard is focused */}
+        {!isFormOpen && !isInputFocused && (
+          <div className="sm:hidden fixed bottom-3 left-4 right-4 z-40 flex items-center justify-between p-2.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-slate-200/90 dark:border-white/10 backdrop-blur-xl shadow-2xl animate-fade-slide-in">
+            <div className="flex flex-col pl-2">
+              <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
+                Today&apos;s Spend
+              </span>
+              <span className="text-sm font-mono font-extrabold text-slate-900 dark:text-zinc-50 tabular-nums">
+                {formatCurrency(monthSummary.todayTotal)}
+              </span>
             </div>
-          </>
-        )}
-      </main>
 
-      {/* Mobile Sticky Quick Action Bar - Only displayed when form is collapsed & user is scrolling list */}
-      {!isFormOpen && !isInputFocused && (
-        <div className="sm:hidden fixed bottom-3 left-4 right-4 z-40 flex items-center justify-between p-2 rounded-xl bg-zinc-900/90 border border-white/[0.10] backdrop-blur-xl shadow-2xl animate-fade-slide-in">
-          <div className="flex flex-col pl-2">
-            <span className="text-[10px] text-zinc-400 uppercase font-mono">Today&apos;s Spend</span>
-            <span className="text-xs font-mono font-bold hero-gradient-text tabular-nums">
-              {formatCurrency(monthSummary.todayTotal)}
-            </span>
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="cta-accent-btn flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white font-bold text-xs active:scale-[0.98] transition-all duration-150 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Quick Log</span>
+            </button>
           </div>
-
-          <button
-            onClick={scrollToForm}
-            className="cta-accent-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-zinc-950 font-semibold text-xs active:scale-[0.98] transition-all duration-150 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-zinc-950 stroke-[3]" />
-            <span>Quick Log</span>
-          </button>
-        </div>
-      )}
+        )}
       </div>
     </div>
   );
@@ -1105,8 +1080,8 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-          <div className="flex items-center gap-2 text-zinc-500 font-mono text-xs">
+        <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090b] flex items-center justify-center">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-500 font-mono text-xs">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             <span>INITIALIZING TRACKER...</span>
           </div>

@@ -27,7 +27,7 @@ export default function LiveClockBadge() {
     return (
       <div
         aria-hidden="true"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/80 border border-zinc-800/80 text-[11px] font-mono text-zinc-500 h-7 w-44 sm:w-64 animate-pulse"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 text-[11px] font-mono h-7 w-44 sm:w-64 animate-pulse"
       />
     );
   }
@@ -53,21 +53,21 @@ export default function LiveClockBadge() {
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/80 border border-white/[0.08] text-[11px] font-mono text-zinc-300 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-600 dark:text-zinc-300 tabular-nums"
       title={`${fullDate} • ${fullDay} • ${timeStr}`}
     >
-      <Clock className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+      <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
       {/* Compact on small screens */}
-      <span className="sm:hidden whitespace-nowrap">
-        {shortDate} <span className="text-zinc-600">•</span> {shortDay}{' '}
-        <span className="text-zinc-600">•</span>{' '}
-        <span className="text-zinc-100 font-medium">{timeStr}</span>
+      <span className="lg:hidden whitespace-nowrap">
+        {shortDate} <span className="text-slate-300 dark:text-zinc-600">•</span> {shortDay}{' '}
+        <span className="text-slate-300 dark:text-zinc-600">•</span>{' '}
+        <span className="text-slate-900 dark:text-zinc-100 font-semibold">{timeStr}</span>
       </span>
-      {/* Full format on sm and above */}
-      <span className="hidden sm:inline whitespace-nowrap">
-        {fullDate} <span className="text-zinc-600">•</span> {fullDay}{' '}
-        <span className="text-zinc-600">•</span>{' '}
-        <span className="text-zinc-100 font-medium">{timeStr}</span>
+      {/* Full format on lg and above */}
+      <span className="hidden lg:inline whitespace-nowrap">
+        {fullDate} <span className="text-slate-300 dark:text-zinc-600">•</span> {fullDay}{' '}
+        <span className="text-slate-300 dark:text-zinc-600">•</span>{' '}
+        <span className="text-slate-900 dark:text-zinc-100 font-semibold">{timeStr}</span>
       </span>
     </div>
   );

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { MonthSummary, WeeklySubtotal } from '@/lib/types';
-import { formatCurrency } from '@/lib/utils';
+import { Category, MonthSummary, WeeklySubtotal } from '@/lib/types';
+import { CATEGORY_CONFIG, formatCurrency } from '@/lib/utils';
 import {
   isJanuary2027Onwards,
   APP_START_MONTH,
@@ -13,9 +13,6 @@ import {
   ChevronRight,
   Calendar,
   TrendingUp,
-  Wallet,
-  Clock,
-  BarChart3,
   Sparkles,
   Lock,
   Info,
@@ -24,6 +21,14 @@ import {
   Moon,
   Flame,
   Activity,
+  BarChart3,
+  Award,
+  UtensilsCrossed,
+  Car,
+  ShoppingBag,
+  Film,
+  Zap,
+  MoreHorizontal,
 } from 'lucide-react';
 
 interface DashboardMetricsProps {
@@ -47,12 +52,29 @@ function getTimeGreeting(hour: number): {
   return { text: "Evening wrap-up — log today's wins", period: 'evening' };
 }
 
+function getCategoryIcon(cat: Category) {
+  switch (cat) {
+    case 'Food':
+      return <UtensilsCrossed className="w-4 h-4" />;
+    case 'Transportation':
+      return <Car className="w-4 h-4" />;
+    case 'Shopping':
+      return <ShoppingBag className="w-4 h-4" />;
+    case 'Entertainment':
+      return <Film className="w-4 h-4" />;
+    case 'Utilities':
+      return <Zap className="w-4 h-4" />;
+    default:
+      return <MoreHorizontal className="w-4 h-4" />;
+  }
+}
+
 export default function DashboardMetrics({
   summary,
   selectedMonth,
   onSelectMonth,
   availableMonths,
-  todayDate = '2026-12-03',
+  todayDate = '2026-12-16',
 }: DashboardMetricsProps) {
   const isMounted = React.useSyncExternalStore(
     () => () => {},
@@ -99,7 +121,6 @@ export default function DashboardMetrics({
       if (isJanuary2027Onwards(nextCandidate)) return;
       onSelectMonth(nextCandidate);
     } else {
-      // Strictly cap before January 2027
       const [y, m] = selectedMonth.split('-').map(Number);
       const nextDate = new Date(y, m, 1);
       const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
@@ -117,6 +138,10 @@ export default function DashboardMetrics({
       : currentMonthKey;
   const isCurrentMonth = selectedMonth === effectiveCurrentMonthKey;
   const isJan2027Locked = isJanuary2027Onwards(selectedMonth);
+
+  const monthProgressPct = Math.round(
+    (summary.daysElapsed / Math.max(1, summary.totalDaysInMonth)) * 100
+  );
 
   // Maximum weekly total for relative bar scaling
   const maxWeeklyTotal = Math.max(
@@ -136,284 +161,321 @@ export default function DashboardMetrics({
   const paceState =
     summary.todayTotal === 0
       ? {
-          label: 'Zero spend so far today ✨',
-          classes: 'bg-teal-500/15 text-emerald-300 border-emerald-400/30',
+          label: 'Zero spend today ✨',
+          classes:
+            'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
         }
       : summary.todayTotal <= summary.dailyAverage
       ? {
           label: 'Under daily pace',
-          classes: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          classes:
+            'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
         }
       : {
-          label: 'Above daily pace',
-          classes: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          label: 'Above pace',
+          classes:
+            'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
         };
 
+  // Top category this month
+  const topCategory = summary.categoryBreakdown.find((c) => c.total > 0) || null;
+  const topCatConfig = topCategory ? CATEGORY_CONFIG[topCategory.category] : null;
+
   return (
-    <section className="space-y-4">
-      {/* Top Month Navigation Bar & Effective Date Notice */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/80 backdrop-blur-md border border-white/[0.09] text-sm font-medium text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <Calendar className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-              <span>{summary.label}</span>
+    <section className="space-y-5">
+      {/* SECTION 1 — Asymmetric Hero Bento Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Featured Gradient Hero Card (6 cols) */}
+        <div className="lg:col-span-6 hero-bento-card rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden flex flex-col justify-between min-h-[256px]">
+          {/* Soft internal decorative light orbs */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/15 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-black/10 blur-2xl"
+          />
+
+          {/* Top Row: Month Selector Glass Pill + Daily Pulse Greeting */}
+          <div className="relative z-10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {/* Translucent Month Selector Pill */}
+              <div className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md border border-white/25 rounded-full p-1">
+                <button
+                  type="button"
+                  onClick={goToPrevMonth}
+                  disabled={isAtStartMonth}
+                  title={isAtStartMonth ? 'Tracker starts strictly on November 1, 2026' : 'Previous month'}
+                  aria-label="Previous month"
+                  className="p-1 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <div className="flex items-center gap-1.5 px-2.5 text-xs sm:text-sm font-bold tracking-tight">
+                  <Calendar className="w-3.5 h-3.5 text-white/90" />
+                  <span>{summary.label}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={goToNextMonth}
+                  disabled={isAtMaxMonth || isJan2027Locked}
+                  title={isAtMaxMonth ? 'January 2027 onwards is strictly locked' : 'Next month'}
+                  aria-label="Next month"
+                  className="p-1 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {(isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey) && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/25 border border-white/20 text-white">
+                    <Lock className="w-3 h-3" />
+                    <span>Read-Only</span>
+                  </span>
+                )}
+                {!isCurrentMonth && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectMonth(effectiveCurrentMonthKey)}
+                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 text-white transition-colors cursor-pointer"
+                  >
+                    Today
+                  </button>
+                )}
+              </div>
             </div>
 
-            {(isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey) && (
-              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
-                <Lock className="w-3 h-3" />
-                <span>{isJan2027Locked ? 'Read-Only / Locked' : 'Read-Only Period'}</span>
-              </span>
-            )}
-
-            {!isCurrentMonth && (
-              <button
-                onClick={() => onSelectMonth(effectiveCurrentMonthKey)}
-                className="text-xs px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-700/80 border border-white/[0.08] text-zinc-200 transition-colors cursor-pointer"
-              >
-                Current Month
-              </button>
-            )}
-          </div>
-
-          {/* Month Selector Buttons - Strictly enforces Nov 2026 – Dec 2026 window */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={goToPrevMonth}
-              disabled={isAtStartMonth}
-              title={isAtStartMonth ? 'Tracker starts strictly on November 1, 2026' : 'Previous month'}
-              aria-label="Previous month"
-              className="p-1.5 rounded-lg bg-zinc-900/80 border border-white/[0.08] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.18] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={goToNextMonth}
-              disabled={isAtMaxMonth || isJan2027Locked}
-              title={isAtMaxMonth ? 'January 2027 onwards is strictly locked' : 'Next month'}
-              aria-label="Next month"
-              className="p-1.5 rounded-lg bg-zinc-900/80 border border-white/[0.08] text-zinc-400 hover:text-zinc-100 hover:border-white/[0.18] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Motivating Daily Pulse Banner */}
-        <div
-          className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5"
-          style={{
-            backgroundImage:
-              'linear-gradient(105deg, var(--accent-soft) 0%, rgba(24, 24, 27, 0.65) 52%, rgba(24, 24, 27, 0.65) 100%)',
-          }}
-        >
-          {/* Time-Aware Personal Greeting */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-primary)',
-              }}
-            >
+            {/* Daily Pulse Time-Aware Greeting */}
+            <div className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-white/90">
               {isMounted ? (
                 greeting.period === 'morning' ? (
-                  <Sun className="w-3.5 h-3.5" />
+                  <Sun className="w-4 h-4 text-amber-200 shrink-0" />
                 ) : greeting.period === 'afternoon' ? (
-                  <Sunset className="w-3.5 h-3.5" />
+                  <Sunset className="w-4 h-4 text-amber-100 shrink-0" />
                 ) : (
-                  <Moon className="w-3.5 h-3.5" />
+                  <Moon className="w-4 h-4 text-white/90 shrink-0" />
                 )
               ) : (
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-4 h-4 text-white/90 shrink-0" />
               )}
+              <span>{isMounted ? greeting.text : 'Daily pulse — tracking your spending momentum'}</span>
             </div>
-            <p className="text-xs sm:text-sm font-medium text-zinc-100 tracking-tight truncate">
-              {isMounted ? greeting.text : 'Daily pulse — tracking your spending momentum'}
-            </p>
           </div>
 
-          {/* Dynamic Pace & Consistency Pills */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border ${paceState.classes}`}
-            >
-              <Activity className="w-3 h-3 shrink-0" />
-              <span>{paceState.label}</span>
-            </span>
-
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full bg-zinc-950/60 border border-white/[0.08] text-zinc-300">
-              <Flame className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-              <span>
-                {summary.activeDaysCount} active {summary.activeDaysCount === 1 ? 'day' : 'days'} logged
-              </span>
-            </span>
-          </div>
-        </div>
-
-        {/* Subtle Informational Subheader Notice: Effective November 1, 2026 */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900/45 border border-white/[0.06] text-[11px] text-zinc-400">
-          <Info className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-          <span>Effective November 1, 2026 — Expense logging and schedule tracking start from Nov 1, 2026 onward.</span>
-        </div>
-      </div>
-
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* 1. Monthly Total Spent — Hero Gradient Metric */}
-        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
-          <div
-            className="absolute -top-6 -right-6 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-85"
-            style={{ backgroundColor: 'var(--accent-soft)' }}
-          />
-          <div className="flex items-center justify-between text-zinc-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+          {/* Center: Bold Monthly Total Display Numerals */}
+          <div className="relative z-10 my-5">
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-white/75 mb-1">
               Monthly Total
-            </span>
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center border"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-primary)',
-              }}
-            >
-              <Wallet className="w-3.5 h-3.5" />
+            </div>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <div className="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight tabular-nums text-white drop-shadow-xs">
+                {formatCurrency(summary.total)}
+              </div>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/20 text-xs font-semibold text-white">
+                {summary.expenseCount} {summary.expenseCount === 1 ? 'item' : 'items'} logged
+              </span>
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums hero-gradient-text">
-            {formatCurrency(summary.total)}
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-800/80 border border-white/[0.06] text-zinc-200 font-mono">
-              {summary.expenseCount} {summary.expenseCount === 1 ? 'item' : 'items'}
-            </span>
-            <span>logged this month</span>
+
+          {/* Bottom: Translucent Month Progress Bar & Effective Date Badge */}
+          <div className="relative z-10 space-y-2 pt-3 border-t border-white/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/90">
+              <span className="font-mono font-semibold tabular-nums">
+                Day {summary.daysElapsed} of {summary.totalDaysInMonth} • {monthProgressPct}%
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-white/85 bg-white/15 px-2.5 py-0.5 rounded-full">
+                <Info className="w-3 h-3 shrink-0" />
+                <span>Effective Nov 1, 2026</span>
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-white transition-all duration-500 shadow-[0_0_12px_rgba(255,255,255,0.6)]"
+                style={{ width: `${monthProgressPct}%` }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* 2. Today's Spend — Hero Gradient Metric */}
-        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
-          <div
-            className="absolute -top-6 -right-6 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-80"
-            style={{ backgroundColor: 'var(--accent-soft)' }}
-          />
-          <div className="flex items-center justify-between text-zinc-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-              Today&apos;s Spend
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-fuchsia-500/10 border border-fuchsia-500/25 flex items-center justify-center text-fuchsia-400">
-              <Sparkles className="w-3.5 h-3.5" />
+        {/* Supporting Bento Stat Grid (6 cols: 2 top cards + 1 wide bottom Top Category card) */}
+        <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Card 1: Today's Spend */}
+          <div className="bento-card rounded-3xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Today&apos;s Spend
+              </span>
+              <div className="w-9 h-9 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <Sparkles className="w-4 h-4" />
+              </div>
             </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums hero-gradient-text">
-            {formatCurrency(summary.todayTotal)}
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            />
-            <span>Active day real-time glance</span>
-          </div>
-        </div>
 
-        {/* 3. Average Daily Spend */}
-        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-sky-500/15 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center justify-between text-zinc-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-              Avg Daily Spend
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400">
-              <TrendingUp className="w-3.5 h-3.5" />
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+                {formatCurrency(summary.todayTotal)}
+              </div>
+              <div className="mt-3">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${paceState.classes}`}
+                >
+                  <Activity className="w-3 h-3 shrink-0" />
+                  <span>{paceState.label}</span>
+                </span>
+              </div>
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight text-zinc-100 tabular-nums">
-            {formatCurrency(summary.dailyAverage)}
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
-            <span className="font-mono text-zinc-300">
-              {summary.activeDaysCount} {summary.activeDaysCount === 1 ? 'active day' : 'active days'}
-            </span>
-            <span>· {summary.daysElapsed} days elapsed</span>
-          </div>
-        </div>
 
-        {/* 4. Active Month Velocity */}
-        <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 relative overflow-hidden rounded-xl p-4">
-          <div className="absolute -top-6 -right-6 w-28 h-28 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center justify-between text-zinc-400 mb-2">
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-              Month Progress
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-              <Clock className="w-3.5 h-3.5" />
+          {/* Card 2: Average Daily Spend */}
+          <div className="bento-card rounded-3xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Avg Daily Spend
+              </span>
+              <div className="w-9 h-9 rounded-2xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+                {formatCurrency(summary.dailyAverage)}
+              </div>
+              <div className="mt-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800/90 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300">
+                  <Flame className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                  <span>
+                    {summary.activeDaysCount} active {summary.activeDaysCount === 1 ? 'day' : 'days'} logged
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-mono font-semibold tracking-tight text-zinc-100 tabular-nums">
-            {Math.round((summary.daysElapsed / summary.totalDaysInMonth) * 100)}%
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
-            <span className="font-mono text-zinc-300">Day {summary.daysElapsed}</span>
-            <span>of {summary.totalDaysInMonth} days in {summary.label.split(' ')[0]}</span>
+
+          {/* Card 3: Top Category This Month (Full Width Bottom Bento Tile) */}
+          <div className="sm:col-span-2 bento-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {topCategory && topCatConfig ? (
+                <div
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${topCatConfig.badgeBg} ${topCatConfig.border} ${topCatConfig.textColor}`}
+                >
+                  {getCategoryIcon(topCategory.category)}
+                </div>
+              ) : (
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-white/10 text-slate-400">
+                  <Award className="w-5 h-5" />
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Top Category This Month
+                </div>
+                {topCategory && topCatConfig ? (
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <span className="text-lg font-bold text-slate-900 dark:text-zinc-50 truncate">
+                      {topCategory.category}
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${topCatConfig.color}`}
+                    >
+                      {topCategory.percentage}% of spend
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-sm font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+                    No expenses logged yet this month
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {topCategory && (
+              <div className="sm:text-right shrink-0">
+                <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+                  {formatCurrency(topCategory.total)}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                  {topCategory.count} {topCategory.count === 1 ? 'transaction' : 'transactions'}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Weekly Subtotals Visual Breakdown Bar */}
-      <div className="glass-card bg-zinc-900/60 backdrop-blur-xl border border-white/10 rounded-xl p-4">
-        <div className="flex items-center justify-between mb-3">
+      {/* SECTION 2 — College Term Weekly Ribbon */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-              Calendar Weekly Subtotals
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-200">
+              Weekly Spending Ribbon
             </h3>
           </div>
-          <span className="text-xs text-zinc-400">{weeklySubtitle}</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            {weeklySubtitle}
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           {summary.weeklySubtotals.map((week: WeeklySubtotal) => {
             const barPercent =
               maxWeeklyTotal > 0
                 ? Math.min(100, Math.round((week.total / maxWeeklyTotal) * 100))
                 : 0;
-
             const isNonZero = week.total > 0;
+            const isActiveWeek = todayDate >= week.startDate && todayDate <= week.endDate;
 
             return (
               <div
                 key={week.weekIndex}
-                className={`p-2.5 rounded-lg border transition-all duration-150 ${
-                  isNonZero
-                    ? 'bg-zinc-950/70 border-white/[0.08] hover:border-white/[0.16]'
-                    : 'bg-zinc-950/30 border-white/[0.04] opacity-55'
+                style={
+                  isActiveWeek
+                    ? {
+                        borderColor: 'var(--accent-mid)',
+                        boxShadow: '0 0 0 3px var(--accent-soft), 0 6px 20px -6px var(--accent-glow)',
+                      }
+                    : undefined
+                }
+                className={`bento-card rounded-2xl p-3.5 transition-all duration-200 ${
+                  !isNonZero && !isActiveWeek ? 'opacity-60' : ''
                 }`}
               >
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-medium text-zinc-200 truncate pr-1">{week.label}</span>
-                  <span className="text-[11px] text-zinc-500 font-mono shrink-0">
-                    {week.count} {week.count === 1 ? 'tx' : 'txs'}
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">
+                    {week.label}
                   </span>
+                  {isActiveWeek ? (
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white shrink-0"
+                      style={{ backgroundImage: 'var(--cta-gradient)' }}
+                    >
+                      Now
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-mono shrink-0">
+                      {week.count} tx
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-zinc-400 mb-1.5 truncate">
+
+                <div className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 mb-2 truncate">
                   {week.dateRange}
                 </div>
-                <div className="font-mono font-semibold text-sm text-zinc-100 tabular-nums">
+
+                <div className="font-mono font-extrabold text-base text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatCurrency(week.total)}
                 </div>
 
-                {/* Mood-Accent Progress bar */}
-                <div className="w-full bg-zinc-800/70 h-1.5 rounded-full overflow-hidden mt-2">
+                {/* Colorful Mood Pill Progress Bar */}
+                <div className="w-full bg-slate-100 dark:bg-zinc-800 h-2 rounded-full overflow-hidden mt-2.5">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
+                    className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${barPercent}%`,
                       backgroundImage: 'var(--cta-gradient)',
-                      boxShadow: isNonZero ? '0 0 8px var(--accent-glow)' : 'none',
                     }}
                   />
                 </div>
