@@ -49,6 +49,7 @@ import CategoryBreakdown from '@/components/CategoryBreakdown';
 import DataExportImport from '@/components/DataExportImport';
 import AuthBar from '@/components/AuthBar';
 import LiveClockBadge from '@/components/LiveClockBadge';
+import MoodSwitcher from '@/components/MoodSwitcher';
 import {
   WalletCards,
   Plus,
@@ -869,17 +870,36 @@ function ExpenseTrackerApp() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-20 sm:pb-12">
+    <div className="relative min-h-screen bg-[#09090b] text-zinc-100 pb-20 sm:pb-12">
+      {/* Subtle Ambient Aurora Mesh Glow (Non-distracting atmospheric depth) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div
+          className="absolute -top-40 -left-32 w-[620px] h-[520px] rounded-full blur-3xl transition-all duration-700"
+          style={{
+            background: 'radial-gradient(circle, var(--aurora-1) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute -top-32 -right-32 w-[580px] h-[500px] rounded-full blur-3xl transition-all duration-700"
+          style={{
+            background: 'radial-gradient(circle, var(--aurora-2) 0%, transparent 70%)',
+          }}
+        />
+      </div>
+
       {/* Transient Toast Notification Banner */}
       {toastMessage && (
         <div
           role="status"
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-lg border text-xs shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-200 ${
+          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-lg border text-xs shadow-2xl backdrop-blur-md animate-fade-slide-in ${
             toastMessage.variant === 'error'
               ? 'bg-rose-950/90 border-rose-700/80 text-rose-200'
               : toastMessage.variant === 'warning'
               ? 'bg-amber-950/90 border-amber-700/80 text-amber-200'
-              : 'bg-zinc-900/90 border-zinc-700/80 text-zinc-100'
+              : 'bg-zinc-900/90 border-white/[0.12] text-zinc-100'
           }`}
         >
           {toastMessage.variant === 'error' ? (
@@ -887,26 +907,40 @@ function ExpenseTrackerApp() {
           ) : toastMessage.variant === 'warning' ? (
             <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
           )}
           <span className="font-medium">{toastMessage.text}</span>
         </div>
       )}
 
-      {/* Top Navigation Bar with Live Real-Time Clock & Offline-First Cloud Sync Status */}
-      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      {/* Top Navigation Bar with Live Real-Time Clock, Mood Switcher & Cloud Sync Status */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-zinc-950/75 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-zinc-100 font-bold shadow-inner">
-              <WalletCards className="w-4 h-4 text-emerald-400" />
+            <div
+              className="w-8 h-8 rounded-lg bg-zinc-900/90 border flex items-center justify-center font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+              style={{
+                borderColor: 'var(--accent-border)',
+                color: 'var(--accent-primary)',
+                boxShadow: '0 0 16px -4px var(--accent-glow)',
+              }}
+            >
+              <WalletCards className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold text-sm tracking-tight text-white">
                   TRACKER
                 </span>
-                <span className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span
+                  className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded border"
+                  style={{
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-primary)',
+                    borderColor: 'var(--accent-border)',
+                  }}
+                >
                   PHP
                 </span>
               </div>
@@ -920,22 +954,23 @@ function ExpenseTrackerApp() {
               <span className="text-zinc-800">|</span>
               <div>
                 Today:{' '}
-                <span className="text-zinc-200 font-medium">
+                <span className="text-zinc-100 font-medium tabular-nums">
                   {formatCurrency(monthSummary.todayTotal)}
                 </span>
               </div>
               <span className="text-zinc-700">·</span>
               <div>
                 Month:{' '}
-                <span className="text-zinc-200 font-medium">
+                <span className="text-zinc-100 font-medium tabular-nums">
                   {formatCurrency(monthSummary.total)}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Cloud Sync Status Indicator (Cloud Synced / Syncing... / Offline · X Pending) */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right: 3-Mood Accent Switcher & Cloud Sync Status Indicator */}
+          <div className="flex items-center gap-2 shrink-0">
+            <MoodSwitcher />
             <AuthBar
               isOnline={isOnline}
               isSyncing={isSyncing}
@@ -946,7 +981,7 @@ function ExpenseTrackerApp() {
         </div>
 
         {/* Mobile Live Clock Sub-strip (visible below md breakpoint) */}
-        <div className="md:hidden border-t border-zinc-800/60 bg-zinc-950/70 px-4 py-1.5 flex items-center justify-center">
+        <div className="md:hidden border-t border-white/[0.06] bg-zinc-950/60 px-4 py-1.5 flex items-center justify-center">
           <LiveClockBadge />
         </div>
       </header>
@@ -1015,15 +1050,15 @@ function ExpenseTrackerApp() {
                 />
 
                 {/* Micro Quick Reference / Tips */}
-                <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/60 p-4 space-y-2 text-xs text-zinc-400">
-                  <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
-                    <Command className="w-3.5 h-3.5 text-zinc-400" />
+                <div className="glass-card rounded-xl p-4 space-y-2 text-xs text-zinc-400">
+                  <div className="flex items-center gap-1.5 text-zinc-200 font-medium">
+                    <Command className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
                     <span>Offline-First Cloud Sync &amp; Rules</span>
                   </div>
-                  <ul className="space-y-1 text-[11px] text-zinc-500 list-disc list-inside">
-                    <li>Connected to Supabase PostgreSQL table <span className="font-mono text-zinc-400">public.expenses</span>.</li>
+                  <ul className="space-y-1 text-[11px] text-zinc-400/90 list-disc list-inside">
+                    <li>Connected to Supabase PostgreSQL table <span className="font-mono text-zinc-300">public.expenses</span>.</li>
                     <li>Offline-first local cache auto-queues and syncs changes when back online.</li>
-                    <li>Press <span className="font-mono text-zinc-400">N</span> or <span className="font-mono text-zinc-400">/</span> anywhere to focus the expense logger.</li>
+                    <li>Press <span className="font-mono text-zinc-300">N</span> or <span className="font-mono text-zinc-300">/</span> anywhere to focus the expense logger.</li>
                     <li>Future dates locked (`max={todayDate}`) with automatic midnight rollover.</li>
                     <li>January 2027 onwards is strictly read-only and locked.</li>
                   </ul>
@@ -1036,17 +1071,17 @@ function ExpenseTrackerApp() {
 
       {/* Mobile Sticky Quick Action Bar - Only displayed when form is collapsed & user is scrolling list */}
       {!isFormOpen && !isInputFocused && (
-        <div className="sm:hidden fixed bottom-3 left-4 right-4 z-40 flex items-center justify-between p-2 rounded-xl bg-zinc-900/90 border border-zinc-800 backdrop-blur-lg shadow-2xl animate-in slide-in-from-bottom-2 duration-200">
+        <div className="sm:hidden fixed bottom-3 left-4 right-4 z-40 flex items-center justify-between p-2 rounded-xl bg-zinc-900/90 border border-white/[0.10] backdrop-blur-xl shadow-2xl animate-fade-slide-in">
           <div className="flex flex-col pl-2">
-            <span className="text-[10px] text-zinc-500 uppercase font-mono">Today&apos;s Spend</span>
-            <span className="text-xs font-mono font-bold text-zinc-200 tabular-nums">
+            <span className="text-[10px] text-zinc-400 uppercase font-mono">Today&apos;s Spend</span>
+            <span className="text-xs font-mono font-bold hero-gradient-text tabular-nums">
               {formatCurrency(monthSummary.todayTotal)}
             </span>
           </div>
 
           <button
             onClick={scrollToForm}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs shadow-md active:scale-95 transition-all cursor-pointer"
+            className="cta-accent-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-zinc-950 font-semibold text-xs active:scale-[0.98] transition-all duration-150 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-zinc-950 stroke-[3]" />
             <span>Quick Log</span>

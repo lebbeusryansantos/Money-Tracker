@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { CategorySummary, Category } from '@/lib/types';
 import { CATEGORY_CONFIG, formatCurrency } from '@/lib/utils';
 import {
@@ -22,6 +22,8 @@ export default function CategoryBreakdown({
   categories,
   totalMonthlySpent,
 }: CategoryBreakdownProps) {
+  const [hoveredCat, setHoveredCat] = useState<Category | null>(null);
+
   const getCategoryIcon = (cat: Category) => {
     switch (cat) {
       case 'Food':
@@ -40,83 +42,149 @@ export default function CategoryBreakdown({
   };
 
   const activeCategories = categories.filter((c) => c.total > 0);
+  const hoveredSummary = hoveredCat
+    ? activeCategories.find((c) => c.category === hoveredCat) ?? null
+    : null;
 
   return (
-    <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-4 shadow-sm space-y-4">
+    <div className="glass-card rounded-xl p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <PieChart className="w-4 h-4 text-zinc-400" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <PieChart className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
             Category Breakdown
           </h3>
         </div>
-        <span className="text-xs font-mono text-zinc-500">
+        <span className="text-xs font-mono text-zinc-400">
           {activeCategories.length} active {activeCategories.length === 1 ? 'category' : 'categories'}
         </span>
       </div>
 
-      {/* Stacked Proportional Distribution Bar */}
+      {/* Apple-Style Segmented Glowing Stacked Bar with Interactive Hover Tooltip */}
       {totalMonthlySpent > 0 ? (
-        <div className="space-y-1.5">
-          <div className="w-full h-3 rounded-full overflow-hidden flex bg-zinc-950 border border-zinc-800/80 p-0.5">
+        <div className="space-y-2.5">
+          {/* Interactive Hover Readout / Tooltip Pill */}
+          <div className="min-h-[26px] flex items-center justify-between px-2.5 py-1 rounded-lg bg-zinc-950/75 border border-white/[0.06] text-[11px] font-mono">
+            {hoveredSummary ? (
+              <>
+                <span className="flex items-center gap-1.5 text-zinc-200 font-medium">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{
+                      backgroundColor: CATEGORY_CONFIG[hoveredSummary.category].accentHex,
+                      boxShadow: `0 0 8px ${CATEGORY_CONFIG[hoveredSummary.category].glowHex}`,
+                    }}
+                  />
+                  <span>{hoveredSummary.category}</span>
+                </span>
+                <span className="text-zinc-100 font-semibold tabular-nums">
+                  {formatCurrency(hoveredSummary.total)}{' '}
+                  <span className="text-zinc-400 font-normal">({hoveredSummary.percentage}%)</span>
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-zinc-500">Hover a segment to inspect</span>
+                <span className="text-zinc-300 font-semibold tabular-nums">
+                  {formatCurrency(totalMonthlySpent)}
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* Segmented Horizontal Stacked Bar */}
+          <div className="w-full h-3.5 rounded-full flex gap-[3px] bg-zinc-950/90 border border-white/[0.08] p-[3px] shadow-inner">
             {activeCategories.map((item) => {
               const config = CATEGORY_CONFIG[item.category];
+              const isHovered = hoveredCat === item.category;
+              const isDimmed = hoveredCat !== null && !isHovered;
+
               return (
-                <div
+                <button
                   key={item.category}
-                  title={`${item.category}: ${item.percentage}% (${formatCurrency(item.total)})`}
+                  type="button"
+                  onMouseEnter={() => setHoveredCat(item.category)}
+                  onMouseLeave={() => setHoveredCat(null)}
+                  onFocus={() => setHoveredCat(item.category)}
+                  onBlur={() => setHoveredCat(null)}
+                  aria-label={`${item.category}: ${formatCurrency(item.total)} (${item.percentage}%)`}
+                  title={`${item.category}: ${formatCurrency(item.total)} (${item.percentage}%)`}
                   style={{
-                    width: `${item.percentage}%`,
+                    width: `${Math.max(item.percentage, 2)}%`,
                     backgroundColor: config.accentHex,
+                    boxShadow: isHovered
+                      ? `0 0 14px 1px ${config.glowHex}`
+                      : `0 0 8px -2px ${config.glowHex}`,
                   }}
-                  className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300 hover:opacity-85"
+                  className={`h-full rounded-full transition-all duration-200 cursor-pointer focus:outline-none ${
+                    isHovered ? 'scale-y-115 brightness-110' : isDimmed ? 'opacity-35' : 'opacity-95'
+                  }`}
                 />
               );
             })}
           </div>
+
+          {/* Compact Jewel-Tone Legend */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-400">
             {activeCategories.map((item) => {
               const config = CATEGORY_CONFIG[item.category];
+              const isHovered = hoveredCat === item.category;
               return (
-                <div key={item.category} className="flex items-center gap-1.5">
+                <button
+                  key={item.category}
+                  type="button"
+                  onMouseEnter={() => setHoveredCat(item.category)}
+                  onMouseLeave={() => setHoveredCat(null)}
+                  className={`flex items-center gap-1.5 transition-opacity cursor-pointer ${
+                    hoveredCat && !isHovered ? 'opacity-45' : 'opacity-100'
+                  }`}
+                >
                   <span
                     className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: config.accentHex }}
+                    style={{
+                      backgroundColor: config.accentHex,
+                      boxShadow: `0 0 6px ${config.glowHex}`,
+                    }}
                   />
-                  <span>{item.category}</span>
+                  <span className={isHovered ? 'text-zinc-100 font-medium' : ''}>{item.category}</span>
                   <span className="font-mono text-zinc-500">{item.percentage}%</span>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-lg bg-zinc-950/30 border border-zinc-900/60 text-center space-y-1">
+        <div className="p-4 rounded-lg bg-zinc-950/40 border border-white/[0.06] text-center space-y-1">
           <p className="text-xs font-medium text-zinc-400">No category activity</p>
           <p className="text-[11px] text-zinc-600">Zero expenses recorded for this month.</p>
         </div>
       )}
 
       {/* Itemized Categories List */}
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {categories.map((item) => {
           const config = CATEGORY_CONFIG[item.category];
           const hasSpend = item.total > 0;
+          const isHovered = hoveredCat === item.category;
 
           return (
             <div
               key={item.category}
-              className={`p-2.5 rounded-lg border transition-all ${
+              onMouseEnter={() => hasSpend && setHoveredCat(item.category)}
+              onMouseLeave={() => setHoveredCat(null)}
+              className={`p-2.5 rounded-lg border transition-all duration-150 ${
                 hasSpend
-                  ? 'bg-zinc-950/60 border-zinc-800/80 hover:border-zinc-700/80'
-                  : 'bg-zinc-950/20 border-zinc-900/50 opacity-40'
+                  ? isHovered
+                    ? 'bg-zinc-900/90 border-white/[0.18] shadow-sm'
+                    : 'bg-zinc-950/60 border-white/[0.06] hover:border-white/[0.12]'
+                  : 'bg-zinc-950/20 border-white/[0.04] opacity-40'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
                   <div
-                    className={`w-6 h-6 rounded flex items-center justify-center border ${config.badgeBg} ${config.border} ${config.textColor}`}
+                    className={`w-6 h-6 rounded-md flex items-center justify-center border ${config.badgeBg} ${config.border} ${config.textColor}`}
                   >
                     {getCategoryIcon(item.category)}
                   </div>
@@ -141,12 +209,13 @@ export default function CategoryBreakdown({
               </div>
 
               {/* Individual Progress bar */}
-              <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-zinc-900/90 h-1.5 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${item.percentage}%`,
                     backgroundColor: config.accentHex,
+                    boxShadow: hasSpend ? `0 0 8px ${config.glowHex}` : 'none',
                   }}
                 />
               </div>
@@ -157,4 +226,3 @@ export default function CategoryBreakdown({
     </div>
   );
 }
-

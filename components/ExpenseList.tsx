@@ -381,7 +381,7 @@ export default function ExpenseList({
       </div>
 
       {/* Compact, Low-Profile History Filter Bar (Subordinate to New Expense Form) */}
-      <div className="rounded-xl bg-zinc-900/40 border border-zinc-800/70 p-2.5 sm:p-3 space-y-2.5">
+      <div className="glass-card rounded-xl p-2.5 sm:p-3 space-y-2.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-1">
@@ -523,7 +523,7 @@ export default function ExpenseList({
                 </div>
 
                 {/* List items for this date */}
-                <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/80 divide-y divide-zinc-800/60 overflow-hidden shadow-sm">
+                <div className="glass-card rounded-xl divide-y divide-white/[0.06] overflow-hidden">
                   {group.items.map((item) => {
                     const catConfig = CATEGORY_CONFIG[item.category];
                     const isEditing = editingId === item.id;
@@ -674,15 +674,28 @@ export default function ExpenseList({
                       );
                     }
 
-                    // Standard Display Row
+                    // Standard Display Row with 3px Jewel-Tone Category Accent Bar
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between p-3 sm:px-4 hover:bg-zinc-800/30 transition-colors group"
+                        className="relative flex items-center justify-between p-3 pl-4 sm:px-4 sm:pl-5 hover:bg-white/[0.035] transition-colors duration-150 group animate-fade-slide-in"
                       >
-                        {/* Left: Icon & Description */}
+                        {/* 3px Vertical Category Accent Bar */}
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            backgroundColor: catConfig.accentHex,
+                            boxShadow: `0 0 10px -1px ${catConfig.glowHex}`,
+                          }}
+                          className="absolute left-0 top-0 bottom-0 w-[3px] opacity-80 group-hover:opacity-100 transition-opacity"
+                        />
+
+                        {/* Left: Category-Tinted Icon Tile & Description */}
                         <div className="flex items-center gap-3 min-w-0 pr-3">
                           <div
+                            style={{
+                              boxShadow: `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 12px -4px ${catConfig.glowHex}`,
+                            }}
                             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${catConfig.badgeBg} ${catConfig.border} ${catConfig.textColor}`}
                           >
                             {getCategoryIcon(item.category)}

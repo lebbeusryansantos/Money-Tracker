@@ -53,10 +53,10 @@ export default function LiveClockBadge() {
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/80 border border-zinc-800/80 text-[11px] font-mono text-zinc-300 tabular-nums shadow-inner"
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/80 border border-white/[0.08] text-[11px] font-mono text-zinc-300 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
       title={`${fullDate} • ${fullDay} • ${timeStr}`}
     >
-      <Clock className="w-3 h-3 text-emerald-400 shrink-0" />
+      <Clock className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
       {/* Compact on small screens */}
       <span className="sm:hidden whitespace-nowrap">
         {shortDate} <span className="text-zinc-600">•</span> {shortDay}{' '}

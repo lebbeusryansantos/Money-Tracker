@@ -114,16 +114,16 @@ export default function DataExportImport({
   };
 
   return (
-    <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/80 p-4 shadow-sm space-y-3">
+    <div className="glass-card rounded-xl p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Download className="w-4 h-4 text-zinc-400" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+          <Download className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
             Data Management &amp; Portability
           </h3>
         </div>
-        <span className="text-xs text-zinc-500 font-mono">Zero Cloud • 100% Local</span>
+        <span className="text-[11px] text-zinc-500 font-mono">Offline-First • Cloud Sync</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

@@ -128,6 +128,7 @@ export default function ExpenseForm({
   const [newPresetAmount, setNewPresetAmount] = useState('');
   const [newPresetCat, setNewPresetCat] = useState<Category>('Food');
   const [justAdded, setJustAdded] = useState(false);
+  const [flashedPresetId, setFlashedPresetId] = useState<string | null>(null);
 
   // Explicit interaction & submit states to prevent premature red validation errors
   const [dirty, setDirty] = useState<{
@@ -380,6 +381,9 @@ export default function ExpenseForm({
       amount: preset.amount,
     });
 
+    setFlashedPresetId(preset.id);
+    setTimeout(() => setFlashedPresetId((curr) => (curr === preset.id ? null : curr)), 450);
+
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
   };
@@ -387,9 +391,19 @@ export default function ExpenseForm({
   // Collapsed View (Allows user to hide form and use sticky bottom bar)
   if (!isOpen) {
     return (
-      <div className="rounded-xl border border-emerald-500/25 bg-zinc-900/75 p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
+      <div
+        className="glass-card rounded-xl p-3.5 sm:p-4 flex items-center justify-between"
+        style={{ borderColor: 'var(--accent-border)' }}
+      >
         <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center border"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-primary)',
+            }}
+          >
             <PlusCircle className="w-4 h-4" />
           </div>
           <div>
@@ -401,7 +415,12 @@ export default function ExpenseForm({
           <button
             type="button"
             onClick={onToggleOpen}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition-colors cursor-pointer"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-primary)',
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer"
           >
             <ChevronDown className="w-3.5 h-3.5" />
             <span>Expand Form</span>
@@ -414,16 +433,31 @@ export default function ExpenseForm({
   return (
     <section
       aria-label="Log New Expense"
-      className={`rounded-xl border p-4 sm:p-5 shadow-lg backdrop-blur-sm transition-all ${
+      style={
+        isMonthLocked
+          ? undefined
+          : {
+              borderColor: 'var(--accent-border)',
+              borderTopColor: 'var(--accent-primary)',
+            }
+      }
+      className={`rounded-xl border p-4 sm:p-5 backdrop-blur-md transition-all duration-200 ${
         isMonthLocked
           ? 'bg-zinc-950/80 border-amber-500/20 opacity-70'
-          : 'bg-zinc-900/90 border-emerald-500/30 border-t-2 border-t-emerald-500/70 shadow-emerald-950/20'
+          : 'glass-card border-t-2'
       }`}
     >
       {/* Distinct Primary Workspace Header */}
-      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-800/80">
+      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.07]">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center border shrink-0"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-primary)',
+            }}
+          >
             <PlusCircle className="w-4 h-4" />
           </div>
           <div>
@@ -547,27 +581,33 @@ export default function ExpenseForm({
           </div>
         )}
 
-        {/* Presets Horizontal Scrollable Carousel */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+        {/* Presets Horizontal Scrollable Carousel — Category-Tinted Pills with Hover Lift & Tap Flash */}
+        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
           <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 font-medium shrink-0 pr-1">
             <Zap className="w-3 h-3 text-amber-400" />
             <span className="hidden sm:inline">Quick:</span>
           </span>
           {presets.map((preset) => {
             const config = CATEGORY_CONFIG[preset.category];
+            const isFlashing = flashedPresetId === preset.id;
             return (
               <button
                 key={preset.id}
                 type="button"
                 disabled={isMonthLocked}
                 onClick={() => handlePresetClick(preset)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/70 border border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-800/60 text-zinc-300 text-xs font-mono whitespace-nowrap transition-all active:scale-95 cursor-pointer group disabled:opacity-40 disabled:cursor-not-allowed"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:brightness-115 active:scale-[0.97] cursor-pointer group disabled:opacity-40 disabled:cursor-not-allowed ${config.color} ${
+                  isFlashing ? 'animate-preset-flash brightness-125' : ''
+                }`}
               >
                 <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: config.accentHex }}
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: config.accentHex,
+                    boxShadow: `0 0 6px ${config.glowHex}`,
+                  }}
                 />
-                <span className="font-sans text-zinc-200 group-hover:text-white">
+                <span className="font-sans font-medium text-zinc-100 group-hover:text-white">
                   {preset.label}
                 </span>
               </button>
@@ -605,7 +645,7 @@ export default function ExpenseForm({
                 className={`w-full h-11 bg-zinc-950/90 border rounded-lg px-3.5 pr-14 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   showDescError
                     ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-zinc-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                    : 'border-white/[0.10] accent-input'
                 }`}
               />
               <span
@@ -659,7 +699,7 @@ export default function ExpenseForm({
                 className={`w-full h-11 bg-zinc-950/90 border rounded-lg pl-7 pr-3 text-sm font-mono text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
                   showAmountError
                     ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-zinc-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                    : 'border-white/[0.10] accent-input'
                 }`}
               />
             </div>
@@ -720,7 +760,7 @@ export default function ExpenseForm({
                 className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showDateError
                     ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                    : 'border-white/[0.09] accent-input'
                 }`}
               />
               {showDateError && (
@@ -751,7 +791,7 @@ export default function ExpenseForm({
                 className={`w-full h-9 bg-zinc-950/90 border rounded-lg px-2.5 text-xs font-mono text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showTimeError
                     ? 'border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+                    : 'border-white/[0.09] accent-input'
                 }`}
               />
               {showTimeError && (
@@ -764,20 +804,20 @@ export default function ExpenseForm({
           </div>
         </div>
 
-        {/* Primary Full-Width Emerald Green Submit Button */}
+        {/* Primary Full-Width Luminous Mood-Accent Submit Button */}
         <div className="pt-1 space-y-2">
           <button
             type="submit"
             disabled={!validation.isValid || isMonthLocked}
-            className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${
+            className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
               !validation.isValid || isMonthLocked
-                ? 'bg-zinc-800/90 text-zinc-500 cursor-not-allowed opacity-60 shadow-none'
-                : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 active:scale-[0.99] shadow-emerald-950/40'
+                ? 'bg-zinc-800/80 border border-white/[0.06] text-zinc-500 cursor-not-allowed opacity-60 shadow-none'
+                : 'cta-accent-btn text-zinc-950 active:scale-[0.98]'
             }`}
           >
             {justAdded ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-950 stroke-[2.5]" />
+                <CheckCircle2 className="w-4 h-4 text-zinc-950 stroke-[2.5]" />
                 <span className="font-bold">Added to Ledger!</span>
               </>
             ) : isMonthLocked ? (
@@ -789,7 +829,7 @@ export default function ExpenseForm({
               <>
                 <Plus className="w-4 h-4 text-zinc-950 stroke-[3]" />
                 <span>Log Expense</span>
-                <span className="text-xs text-zinc-800 font-mono hidden sm:inline ml-1 opacity-70">
+                <span className="text-xs text-zinc-900 font-mono hidden sm:inline ml-1 opacity-75">
                   ↵
                 </span>
               </>
@@ -798,7 +838,7 @@ export default function ExpenseForm({
 
           {/* Subtle Single-Line Caption Below Submit Button */}
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 text-center">
-            <Info className="w-3 h-3 text-emerald-500/70 shrink-0" />
+            <Info className="w-3 h-3 shrink-0 opacity-80" style={{ color: 'var(--accent-primary)' }} />
             <span>
               Effective November 1, 2026 — Expense logging and schedule tracking start from Nov 1, 2026 onward.
             </span>
