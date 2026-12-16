@@ -59,7 +59,7 @@ function getShortWeekLabel(label: string): string {
 }
 
 /**
- * Compact, Always-Visible Gradient Summary Banner (~155–185px on mobile)
+ * Apple Wallet-inspired Compact Always-Visible Summary Banner
  */
 export default function DashboardMetrics({
   summary,
@@ -119,17 +119,17 @@ export default function DashboardMetrics({
     (summary.daysElapsed / Math.max(1, summary.totalDaysInMonth)) * 100
   );
 
-  // Active / Current Week for the compact 3rd stat pill
+  // Active / Current Week for the compact 3rd stat chip
   const activeWeek =
     summary.weeklySubtotals.find((w) => todayDate >= w.startDate && todayDate <= w.endDate) ||
     [...summary.weeklySubtotals].reverse().find((w) => w.total > 0) ||
     summary.weeklySubtotals[0] ||
     null;
 
-  // Compact Pace / Streak Pill
+  // Compact Pace / Status Pill
   const paceLabel =
     summary.todayTotal === 0
-      ? 'Zero spend today ✨'
+      ? 'Zero spend today'
       : summary.todayTotal <= summary.dailyAverage
       ? 'Under daily pace'
       : 'Above daily pace';
@@ -137,23 +137,23 @@ export default function DashboardMetrics({
   return (
     <section
       aria-label="Monthly Summary Banner"
-      className="hero-bento-card rounded-3xl px-4 py-3.5 sm:px-6 sm:py-4 text-white relative overflow-hidden"
+      className="ios-wallet-card rounded-[24px] ring-1 ring-inset ring-white/25 px-4 py-3.5 sm:px-6 sm:py-4.5 text-white relative overflow-hidden"
     >
-      {/* Soft internal ambient sheen */}
+      {/* Subtle Apple Card specular light glaze */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-white/15 blur-2xl"
+        className="pointer-events-none absolute -top-20 -right-14 w-56 h-56 rounded-full bg-white/[0.14] blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -left-12 w-44 h-44 rounded-full bg-black/10 blur-2xl"
+        className="pointer-events-none absolute -bottom-20 -left-12 w-48 h-48 rounded-full bg-black/[0.12] blur-3xl"
       />
 
-      <div className="relative z-10 space-y-2.5 sm:space-y-3">
+      <div className="relative z-10 space-y-3">
         {/* Top Row: Month Switcher Pill (left) + Pace/Status Pill (right) */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <div className="inline-flex items-center gap-0.5 bg-white/20 backdrop-blur-md border border-white/25 rounded-full p-0.5">
+            <div className="inline-flex items-center gap-0.5 bg-white/[0.16] backdrop-blur-md ring-1 ring-inset ring-white/20 rounded-full p-0.5">
               <button
                 type="button"
                 onClick={goToPrevMonth}
@@ -164,8 +164,8 @@ export default function DashboardMetrics({
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <div className="flex items-center gap-1 px-1.5 sm:px-2 text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
-                <Calendar className="w-3 h-3 text-white/90 hidden xs:inline sm:inline" />
+              <div className="flex items-center gap-1.5 px-2 text-[13px] font-semibold tracking-[-0.01em] whitespace-nowrap">
+                <Calendar className="w-3.5 h-3.5 text-white/85 hidden sm:inline" />
                 <span>{summary.label}</span>
               </div>
               <button
@@ -184,7 +184,7 @@ export default function DashboardMetrics({
               <button
                 type="button"
                 onClick={() => onSelectMonth(effectiveCurrentMonthKey)}
-                className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 text-white transition-colors cursor-pointer shrink-0"
+                className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/[0.18] hover:bg-white/[0.28] ring-1 ring-inset ring-white/20 text-white transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 Today
               </button>
@@ -192,85 +192,85 @@ export default function DashboardMetrics({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {(isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey) ? (
-              <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/25 border border-white/20 text-white">
+            {isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/25 ring-1 ring-inset ring-white/20 text-white">
                 <Lock className="w-3 h-3" />
-                <span>Read-Only</span>
+                <span>Read-only</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 text-white whitespace-nowrap">
-                <Activity className="w-3 h-3 shrink-0" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/[0.16] backdrop-blur-md ring-1 ring-inset ring-white/20 text-white whitespace-nowrap">
+                <Activity className="w-3 h-3 shrink-0 opacity-90" />
                 <span>{paceLabel}</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* Main Stat Row: Primary Monthly Total (left) + 3 Compact Secondary Stat Pills (right) */}
+        {/* Main Stat Row: Primary Monthly Total (left) + 3 Translucent Frosted Stat Chips (right) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
           {/* Primary Left: Monthly Total + item count */}
           <div className="flex items-baseline justify-between md:justify-start md:flex-col gap-2 min-w-0">
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono tracking-tight tabular-nums text-white drop-shadow-xs leading-none">
+            <div className="flex items-baseline gap-2.5 flex-wrap">
+              <span className="text-[28px] sm:text-[34px] lg:text-[38px] font-bold tracking-[-0.03em] tabular-nums text-white leading-none">
                 {formatCurrency(summary.total)}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/20 border border-white/20 text-[11px] font-semibold text-white whitespace-nowrap">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/[0.18] ring-1 ring-inset ring-white/20 text-[12px] font-semibold text-white whitespace-nowrap tabular-nums">
                 {summary.expenseCount} {summary.expenseCount === 1 ? 'item' : 'items'}
               </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-white/75 hidden md:inline">
-              Monthly Total · {summary.activeDaysCount} active {summary.activeDaysCount === 1 ? 'day' : 'days'}
+            <span className="text-[12px] font-medium text-white/80 hidden md:inline tabular-nums">
+              Monthly total · {summary.activeDaysCount} active {summary.activeDaysCount === 1 ? 'day' : 'days'}
             </span>
           </div>
 
-          {/* Secondary Right: Compact 3-Column Translucent Sub-Pills */}
+          {/* Secondary Right: Compact 3-Column Frosted Chips */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:min-w-[380px] lg:min-w-[420px]">
             {/* Today */}
-            <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-white/75 truncate">
+            <div className="rounded-2xl bg-white/[0.16] backdrop-blur-md ring-1 ring-inset ring-white/15 px-2.5 py-2 sm:px-3 min-w-0">
+              <div className="text-[11px] font-semibold tracking-wide text-white/80 truncate">
                 Today
               </div>
-              <div className="font-mono font-extrabold text-xs sm:text-sm text-white tabular-nums truncate mt-0.5">
+              <div className="font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-white tabular-nums truncate mt-0.5">
                 {formatCurrency(summary.todayTotal)}
               </div>
             </div>
 
             {/* Daily Avg */}
-            <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-white/75 truncate">
-                Daily Avg
+            <div className="rounded-2xl bg-white/[0.16] backdrop-blur-md ring-1 ring-inset ring-white/15 px-2.5 py-2 sm:px-3 min-w-0">
+              <div className="text-[11px] font-semibold tracking-wide text-white/80 truncate">
+                Daily avg
               </div>
-              <div className="font-mono font-extrabold text-xs sm:text-sm text-white tabular-nums truncate mt-0.5">
+              <div className="font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-white tabular-nums truncate mt-0.5">
                 {formatCurrency(summary.dailyAverage)}
               </div>
             </div>
 
             {/* Current Week */}
-            <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1.5 sm:px-3 sm:py-2 min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-white/75 truncate">
-                {activeWeek ? getShortWeekLabel(activeWeek.label) : 'This Week'}
+            <div className="rounded-2xl bg-white/[0.16] backdrop-blur-md ring-1 ring-inset ring-white/15 px-2.5 py-2 sm:px-3 min-w-0">
+              <div className="text-[11px] font-semibold tracking-wide text-white/80 truncate">
+                {activeWeek ? getShortWeekLabel(activeWeek.label) : 'This week'}
               </div>
-              <div className="font-mono font-extrabold text-xs sm:text-sm text-white tabular-nums truncate mt-0.5">
+              <div className="font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-white tabular-nums truncate mt-0.5">
                 {formatCurrency(activeWeek ? activeWeek.total : 0)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Thin Bottom Bar: Slim Month Progress + Effective Date Notice */}
-        <div className="pt-2 border-t border-white/20 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-white/90">
-            <span className="font-mono font-semibold tabular-nums">
-              Day {summary.daysElapsed}/{summary.totalDaysInMonth} · {monthProgressPct}%
+        {/* Thin Bottom Bar: Clean White Progress Track + Effective Date Caption */}
+        <div className="pt-2 border-t border-white/15 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-white/85 tabular-nums">
+            <span>
+              Day {summary.daysElapsed} of {summary.totalDaysInMonth} · {monthProgressPct}%
             </span>
-            <span className="inline-flex items-center gap-1 text-white/85">
+            <span className="inline-flex items-center gap-1 text-white/80">
               <Info className="w-3 h-3 shrink-0" />
               <span>Effective Nov 1, 2026</span>
             </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+          <div className="w-full h-[5px] rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all duration-500 shadow-[0_0_10px_rgba(255,255,255,0.6)]"
+              className="h-full rounded-full bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${monthProgressPct}%` }}
             />
           </div>
@@ -281,8 +281,7 @@ export default function DashboardMetrics({
 }
 
 /**
- * Compact 2-Column Bento Grid for College Term Weekly Subtotals
- * Used in Mobile "Insights & Weeks" tab and Desktop Right Sticky Sidebar
+ * iOS Inset Grouped Compact 2-Column Grid for College Term Weekly Subtotals
  */
 export function WeeklySubtotalsCard({
   summary,
@@ -299,19 +298,19 @@ export function WeeklySubtotalsCard({
     selectedMonth === '2026-12'
       ? 'Nov 30 – Dec 31 (College)'
       : selectedMonth === '2026-11'
-      ? 'Nov 1 – Nov 29 (Mon – Sun)'
-      : 'Weekly Intervals';
+      ? 'Nov 1 – Nov 29'
+      : 'Weekly intervals';
 
   return (
-    <div className="bento-card rounded-3xl p-4 sm:p-5 space-y-3">
+    <div className="ios-card rounded-[22px] p-4 sm:p-5 space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <BarChart3 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200 truncate">
+          <BarChart3 className="w-4 h-4 shrink-0" style={{ color: 'var(--ios-accent)' }} />
+          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
             Weekly Subtotals
           </h3>
         </div>
-        <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
+        <span className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D] truncate">
           {weeklySubtitle}
         </span>
       </div>
@@ -333,53 +332,52 @@ export function WeeklySubtotalsCard({
               style={
                 isActiveWeek
                   ? {
-                      borderColor: 'var(--accent-mid)',
-                      boxShadow: '0 0 0 2px var(--accent-soft)',
+                      backgroundColor: 'var(--accent-soft)',
                     }
                   : undefined
               }
-              className={`rounded-2xl p-3 border transition-all duration-200 ${
+              className={`rounded-[16px] p-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isLastOdd ? 'col-span-2' : ''
               } ${
                 isActiveWeek
-                  ? 'bg-white dark:bg-zinc-900'
+                  ? ''
                   : isNonZero
-                  ? 'bg-slate-50/75 dark:bg-zinc-950/60 border-slate-200/80 dark:border-white/10'
-                  : 'bg-slate-50/40 dark:bg-zinc-950/30 border-slate-200/60 dark:border-white/5 opacity-60'
+                  ? 'bg-[#F2F2F7]/80 dark:bg-[#2C2C2E]'
+                  : 'bg-[#F2F2F7]/50 dark:bg-[#2C2C2E]/60 opacity-60'
               }`}
             >
               <div className="flex items-center justify-between gap-1 mb-0.5">
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">
+                <span className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                   {week.label}
                 </span>
                 {isActiveWeek ? (
                   <span
-                    className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white shrink-0"
-                    style={{ backgroundImage: 'var(--cta-gradient)' }}
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white shrink-0"
+                    style={{ backgroundColor: 'var(--ios-accent)' }}
                   >
-                    Now
+                    Current
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono shrink-0">
-                    {week.count} tx
+                  <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums shrink-0">
+                    {week.count} {week.count === 1 ? 'tx' : 'tx'}
                   </span>
                 )}
               </div>
 
-              <div className="text-[10px] font-medium text-slate-500 dark:text-zinc-400 mb-1.5 truncate">
+              <div className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] mb-1.5 truncate">
                 {week.dateRange}
               </div>
 
-              <div className="font-mono font-extrabold text-sm sm:text-base text-slate-900 dark:text-zinc-100 tabular-nums">
+              <div className="font-bold text-[15px] tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                 {formatCurrency(week.total)}
               </div>
 
-              <div className="w-full bg-slate-200/70 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full transition-all duration-500"
+                  className="h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     width: `${barPercent}%`,
-                    backgroundImage: 'var(--cta-gradient)',
+                    backgroundColor: 'var(--ios-accent)',
                   }}
                 />
               </div>
@@ -392,45 +390,44 @@ export function WeeklySubtotalsCard({
 }
 
 /**
- * Top Category Highlight Bento Card
- * Used in Mobile "Insights & Weeks" tab and Desktop Right Sticky Sidebar
+ * Top Category Highlight Card (iOS Apple Health / Wallet Card Style)
  */
 export function TopCategoryCard({ summary }: { summary: MonthSummary }) {
   const topCategory = summary.categoryBreakdown.find((c) => c.total > 0) || null;
   const topCatConfig = topCategory ? CATEGORY_CONFIG[topCategory.category] : null;
 
   return (
-    <div className="bento-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+    <div className="ios-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         {topCategory && topCatConfig ? (
           <div
-            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${topCatConfig.badgeBg} ${topCatConfig.border} ${topCatConfig.textColor}`}
+            className={`w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 ${topCatConfig.badgeBg} ${topCatConfig.textColor}`}
           >
             {getCategoryIcon(topCategory.category)}
           </div>
         ) : (
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-white/10 text-slate-400">
+          <div className="w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#86868B] dark:text-[#98989D]">
             <Award className="w-4 h-4" />
           </div>
         )}
 
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+          <div className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D]">
             Top Category
           </div>
           {topCategory && topCatConfig ? (
             <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-              <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-zinc-50 truncate">
+              <span className="text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                 {topCategory.category}
               </span>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${topCatConfig.color}`}
+                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${topCatConfig.color}`}
               >
                 {topCategory.percentage}%
               </span>
             </div>
           ) : (
-            <div className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
+            <div className="text-[13px] font-medium text-[#86868B] dark:text-[#98989D] mt-0.5">
               No spend yet this month
             </div>
           )}
@@ -440,16 +437,16 @@ export function TopCategoryCard({ summary }: { summary: MonthSummary }) {
       <div className="text-right shrink-0">
         {topCategory ? (
           <>
-            <div className="text-base sm:text-lg font-extrabold font-mono tracking-tight text-slate-900 dark:text-zinc-50 tabular-nums">
+            <div className="text-[17px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
               {formatCurrency(topCategory.total)}
             </div>
-            <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
+            <div className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
               {topCategory.count} {topCategory.count === 1 ? 'item' : 'items'}
             </div>
           </>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-zinc-400">
-            <Flame className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#86868B] dark:text-[#98989D] tabular-nums">
+            <Flame className="w-3.5 h-3.5" style={{ color: 'var(--ios-accent)' }} />
             <span>{summary.activeDaysCount}d</span>
           </span>
         )}

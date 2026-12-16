@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
-export type MoodTheme = 'mint' | 'lavender' | 'coral';
+export type MoodTheme = 'blue' | 'mint' | 'sunset';
 export type ColorMode = 'light' | 'dark';
 
-const MOOD_STORAGE_KEY = 'money_tracker_mood_v2';
+const MOOD_STORAGE_KEY = 'money_tracker_mood_v3';
 const THEME_STORAGE_KEY = 'money_tracker_theme_v1';
 
 const MOODS: {
@@ -16,36 +16,36 @@ const MOODS: {
   glowColor: string;
 }[] = [
   {
+    id: 'blue',
+    label: 'iOS Blue / Titanium',
+    dotStyle: 'linear-gradient(135deg, #007AFF 0%, #5856D6 100%)',
+    glowColor: 'rgba(0, 122, 255, 0.42)',
+  },
+  {
     id: 'mint',
-    label: 'Fresh Mint',
-    dotStyle: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
-    glowColor: 'rgba(16, 185, 129, 0.50)',
+    label: 'Apple Mint / Emerald',
+    dotStyle: 'linear-gradient(135deg, #10B981 0%, #0284C7 100%)',
+    glowColor: 'rgba(16, 185, 129, 0.42)',
   },
   {
-    id: 'lavender',
-    label: 'Royal Lavender',
-    dotStyle: 'linear-gradient(135deg, #6366f1 0%, #d946ef 100%)',
-    glowColor: 'rgba(139, 92, 246, 0.50)',
-  },
-  {
-    id: 'coral',
-    label: 'Warm Coral',
-    dotStyle: 'linear-gradient(135deg, #f97316 0%, #ec4899 100%)',
-    glowColor: 'rgba(244, 63, 94, 0.50)',
+    id: 'sunset',
+    label: 'Sunset Titanium',
+    dotStyle: 'linear-gradient(135deg, #FF6B4A 0%, #FF2D55 55%, #AF52DE 100%)',
+    glowColor: 'rgba(255, 45, 85, 0.42)',
   },
 ];
 
 function getInitialMood(): MoodTheme {
-  if (typeof window === 'undefined') return 'mint';
+  if (typeof window === 'undefined') return 'blue';
   try {
     const saved = localStorage.getItem(MOOD_STORAGE_KEY);
-    if (saved === 'mint' || saved === 'lavender' || saved === 'coral') {
+    if (saved === 'blue' || saved === 'mint' || saved === 'sunset') {
       return saved;
     }
   } catch {
     // Ignore storage errors
   }
-  return 'mint';
+  return 'blue';
 }
 
 function getInitialColorMode(): ColorMode {
@@ -114,11 +114,11 @@ export default function MoodSwitcher() {
 
   return (
     <div className="inline-flex items-center gap-1.5">
-      {/* 3 Mood Accent Dots */}
+      {/* 3 Apple Mesh Mood Dots */}
       <div
         role="group"
-        aria-label="Mood palette"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900/90 border border-slate-200/80 dark:border-white/10"
+        aria-label="Theme palette"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/[0.045] dark:bg-[#2C2C2E]"
       >
         {MOODS.map((item) => {
           const isActive = mood === item.id;
@@ -127,16 +127,16 @@ export default function MoodSwitcher() {
               key={item.id}
               type="button"
               onClick={() => handleSelectMood(item.id)}
-              title={`Mood: ${item.label}`}
-              aria-label={`Switch mood to ${item.label}`}
+              title={item.label}
+              aria-label={`Switch theme to ${item.label}`}
               aria-pressed={isActive}
               style={{
                 background: item.dotStyle,
-                boxShadow: isActive ? `0 0 10px 1px ${item.glowColor}` : 'none',
+                boxShadow: isActive ? `0 0 8px 0 ${item.glowColor}` : 'none',
               }}
-              className={`w-3.5 h-3.5 rounded-full transition-all duration-200 cursor-pointer ${
+              className={`w-3.5 h-3.5 rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-95 ${
                 isActive
-                  ? 'ring-2 ring-slate-800 dark:ring-white ring-offset-1 ring-offset-white dark:ring-offset-zinc-950 scale-110'
+                  ? 'ring-[1.5px] ring-[#1D1D1F] dark:ring-white ring-offset-[1.5px] ring-offset-[#F2F2F7] dark:ring-offset-[#2C2C2E] scale-110'
                   : 'opacity-55 hover:opacity-100 hover:scale-110'
               }`}
             />
@@ -144,18 +144,18 @@ export default function MoodSwitcher() {
         })}
       </div>
 
-      {/* Subtle Light / Dark Mode Toggle */}
+      {/* Subtle iOS Light / Dark Mode Toggle */}
       <button
         type="button"
         onClick={toggleColorMode}
-        title={colorMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Warm Daylight Mode'}
-        aria-label={colorMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Warm Daylight Mode'}
-        className="p-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer"
+        title={colorMode === 'light' ? 'Switch to OLED Dark Mode' : 'Switch to Light Mode'}
+        aria-label={colorMode === 'light' ? 'Switch to OLED Dark Mode' : 'Switch to Light Mode'}
+        className="w-7 h-7 rounded-full flex items-center justify-center bg-black/[0.045] hover:bg-black/[0.08] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
       >
         {colorMode === 'light' ? (
           <Moon className="w-3.5 h-3.5" />
         ) : (
-          <Sun className="w-3.5 h-3.5 text-amber-400" />
+          <Sun className="w-3.5 h-3.5 text-[#FF9F0A]" />
         )}
       </button>
     </div>

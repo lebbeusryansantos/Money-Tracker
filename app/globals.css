@@ -1,150 +1,155 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Default Mood: iOS Blue / Titanium */
 :root,
-:root[data-mood="mint"] {
-  --background: #F6F8FB;
-  --foreground: #0f172a;
-  --hero-gradient: linear-gradient(135deg, #10b981 0%, #14b8a6 52%, #06b6d4 100%);
-  --accent-primary: #059669;
-  --accent-mid: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.12);
-  --accent-border: rgba(16, 185, 129, 0.30);
-  --accent-ring: rgba(16, 185, 129, 0.24);
-  --accent-glow: rgba(16, 185, 129, 0.30);
-  --wash-1: rgba(16, 185, 129, 0.14);
-  --wash-2: rgba(56, 189, 248, 0.14);
-  --cta-gradient: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+:root[data-mood="blue"] {
+  --background: #F2F2F7;
+  --foreground: #1D1D1F;
+  --ios-accent: #007AFF;
+  --accent-primary: #007AFF;
+  --accent-mid: #2B6EF2;
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --accent-border: rgba(0, 122, 255, 0.24);
+  --accent-ring: rgba(0, 122, 255, 0.35);
+  --accent-glow: rgba(0, 122, 255, 0.28);
+  --hero-gradient:
+    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 48%),
+    radial-gradient(at 90% 85%, rgba(88, 86, 214, 0.38) 0%, transparent 55%),
+    linear-gradient(135deg, #007AFF 0%, #2B6EF2 52%, #5856D6 100%);
+  --cta-bg: #007AFF;
+  --cta-bg-hover: #0066D6;
   color-scheme: light;
 }
 
-:root[data-mood="lavender"],
-:root[data-mood="violet"] {
-  --hero-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #d946ef 100%);
-  --accent-primary: #6366f1;
-  --accent-mid: #8b5cf6;
-  --accent-soft: rgba(139, 92, 246, 0.12);
-  --accent-border: rgba(139, 92, 246, 0.32);
-  --accent-ring: rgba(139, 92, 246, 0.24);
-  --accent-glow: rgba(139, 92, 246, 0.32);
-  --wash-1: rgba(139, 92, 246, 0.14);
-  --wash-2: rgba(99, 102, 241, 0.14);
-  --cta-gradient: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+/* Mood 2: Apple Mint / Emerald */
+:root[data-mood="mint"] {
+  --ios-accent: #10B981;
+  --accent-primary: #059669;
+  --accent-mid: #0EA5A4;
+  --accent-soft: rgba(16, 185, 129, 0.11);
+  --accent-border: rgba(16, 185, 129, 0.24);
+  --accent-ring: rgba(16, 185, 129, 0.35);
+  --accent-glow: rgba(14, 165, 164, 0.26);
+  --hero-gradient:
+    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.24) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(2, 132, 199, 0.34) 0%, transparent 55%),
+    linear-gradient(135deg, #10B981 0%, #0EA5A4 52%, #0284C7 100%);
+  --cta-bg: #10B981;
+  --cta-bg-hover: #059669;
 }
 
-:root[data-mood="coral"],
-:root[data-mood="sunset"] {
-  --hero-gradient: linear-gradient(135deg, #f97316 0%, #f43f5e 52%, #ec4899 100%);
-  --accent-primary: #ea580c;
-  --accent-mid: #f43f5e;
-  --accent-soft: rgba(244, 63, 94, 0.12);
-  --accent-border: rgba(244, 63, 94, 0.30);
-  --accent-ring: rgba(244, 63, 94, 0.24);
-  --accent-glow: rgba(244, 63, 94, 0.30);
-  --wash-1: rgba(251, 146, 60, 0.16);
-  --wash-2: rgba(244, 63, 94, 0.13);
-  --cta-gradient: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
-  --cta-gradient-hover: linear-gradient(135deg, #ea580c 0%, #be123c 100%);
+/* Mood 3: Sunset Titanium */
+:root[data-mood="sunset"],
+:root[data-mood="coral"] {
+  --ios-accent: #FF2D55;
+  --accent-primary: #E6294D;
+  --accent-mid: #FF6B4A;
+  --accent-soft: rgba(255, 45, 85, 0.11);
+  --accent-border: rgba(255, 45, 85, 0.24);
+  --accent-ring: rgba(255, 45, 85, 0.35);
+  --accent-glow: rgba(255, 45, 85, 0.26);
+  --hero-gradient:
+    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 48%),
+    radial-gradient(at 90% 85%, rgba(175, 82, 222, 0.38) 0%, transparent 55%),
+    linear-gradient(135deg, #FF6B4A 0%, #FF2D55 52%, #AF52DE 100%);
+  --cta-bg: #FF2D55;
+  --cta-bg-hover: #E02447;
 }
 
-/* Optional Dark Mode Override */
+/* True iOS OLED Dark Mode */
 :root.dark {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #000000;
+  --foreground: #F5F5F7;
   color-scheme: dark;
 }
 
+:root.dark[data-mood="blue"] {
+  --ios-accent: #0A84FF;
+  --accent-primary: #0A84FF;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-ring: rgba(10, 132, 255, 0.42);
+  --cta-bg: #0A84FF;
+  --cta-bg-hover: #0070E0;
+}
+
 :root.dark[data-mood="mint"] {
-  --accent-primary: #34d399;
-  --wash-1: rgba(16, 185, 129, 0.22);
-  --wash-2: rgba(20, 184, 166, 0.18);
+  --ios-accent: #30D158;
+  --accent-primary: #30D158;
+  --accent-soft: rgba(48, 209, 88, 0.16);
+  --accent-ring: rgba(48, 209, 88, 0.40);
+  --cta-bg: #10B981;
+  --cta-bg-hover: #059669;
 }
 
-:root.dark[data-mood="lavender"],
-:root.dark[data-mood="violet"] {
-  --accent-primary: #a78bfa;
-  --wash-1: rgba(139, 92, 246, 0.24);
-  --wash-2: rgba(99, 102, 241, 0.20);
-}
-
-:root.dark[data-mood="coral"],
-:root.dark[data-mood="sunset"] {
-  --accent-primary: #fb923c;
-  --wash-1: rgba(249, 115, 22, 0.22);
-  --wash-2: rgba(244, 63, 94, 0.20);
+:root.dark[data-mood="sunset"],
+:root.dark[data-mood="coral"] {
+  --ios-accent: #FF375F;
+  --accent-primary: #FF375F;
+  --accent-soft: rgba(255, 55, 95, 0.16);
+  --accent-ring: rgba(255, 55, 95, 0.40);
+  --cta-bg: #FF375F;
+  --cta-bg-hover: #E6294D;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
 }
 
 html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Warm Daylight Bento Card Elevation */
-.bento-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06);
-  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+/* iOS 18 Elevated Grouped Card Surface */
+.ios-card {
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
 }
 
-.bento-card:hover {
-  border-color: rgba(203, 213, 225, 0.95);
-  box-shadow: 0 8px 30px -6px rgba(15, 23, 42, 0.08);
+.dark .ios-card {
+  background-color: #1C1C1E;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
-.dark .bento-card {
-  background-color: rgba(24, 24, 27, 0.78);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 28px -10px rgba(0, 0, 0, 0.6);
-}
-
-.dark .bento-card:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-/* Vibrant Mood Hero Card */
-.hero-bento-card {
+/* Apple Wallet Mesh Hero Card */
+.ios-wallet-card {
   background-image: var(--hero-gradient);
-  box-shadow: 0 16px 40px -12px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  box-shadow: 0 12px 32px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: background-image 300ms ease, box-shadow 300ms ease;
 }
 
-/* Active Mood Input Focus Ring */
-.accent-input:focus {
-  border-color: var(--accent-mid);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+/* Native iOS Filled Input Focus Ring */
+.ios-input:focus {
+  box-shadow: 0 0 0 2.5px var(--accent-ring);
 }
 
-/* Vibrant Mood CTA Button */
-.cta-accent-btn {
-  background-image: var(--cta-gradient);
-  box-shadow: 0 10px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+/* Crisp iOS Primary Action Button */
+.ios-cta-btn {
+  background-color: var(--cta-bg);
+  box-shadow: 0 4px 14px -4px var(--accent-glow);
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
 }
 
-.cta-accent-btn:hover:not(:disabled) {
-  background-image: var(--cta-gradient-hover);
-  box-shadow: 0 12px 28px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+.ios-cta-btn:hover:not(:disabled) {
+  background-color: var(--cta-bg-hover);
+  box-shadow: 0 6px 18px -4px var(--accent-glow);
 }
 
-/* Subtle Entrance & Tactile Feedback Keyframes */
+/* Smooth Spring Entrance & Subtle Feedback Keyframes */
 @keyframes fadeSlideIn {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   100% {
     opacity: 1;
@@ -153,15 +158,15 @@ body {
 }
 
 .animate-fade-slide-in {
-  animation: fadeSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes presetFlash {
   0% {
-    box-shadow: 0 0 0 0 var(--accent-glow);
+    box-shadow: 0 0 0 0 var(--accent-ring);
   }
   50% {
-    box-shadow: 0 0 0 4px var(--accent-glow);
+    box-shadow: 0 0 0 4px var(--accent-ring);
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
@@ -169,10 +174,10 @@ body {
 }
 
 .animate-preset-flash {
-  animation: presetFlash 420ms ease-out;
+  animation: presetFlash 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Minimalist Scrollbar */
+/* Minimalist iOS-style Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -183,20 +188,20 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(60, 60, 67, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(60, 60, 67, 0.38);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: rgba(235, 235, 245, 0.20);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(235, 235, 245, 0.35);
 }
 
 /* Utility to hide scrollbar cleanly */
@@ -207,12 +212,12 @@ body {
   -ms-overflow-style: none;
 }
 
-/* Tabular figures for monetary alignment */
+/* Tabular figures for crisp monetary alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native date & time pickers follow active Light / Dark theme cleanly */
+/* Native date & time pickers follow active Light / Dark mode */
 input[type="date"],
 input[type="time"] {
   color-scheme: light;
@@ -226,7 +231,7 @@ input[type="time"] {
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.75;
+  opacity: 0.65;
   transition: opacity 150ms ease;
 }
 

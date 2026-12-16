@@ -26,68 +26,69 @@ export const CATEGORY_CONFIG: Record<
     badgeBg: string;
     border: string;
     accentHex: string;
+    softTintBg: string;
     glowHex: string;
   }
 > = {
   Food: {
     label: 'Food & Dining',
-    color:
-      'bg-amber-50 text-amber-700 border-amber-200/90 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-    textColor: 'text-amber-600 dark:text-amber-400',
-    badgeBg: 'bg-amber-50 dark:bg-amber-500/15',
-    border: 'border-amber-200 dark:border-amber-500/30',
-    accentHex: '#f59e0b',
-    glowHex: 'rgba(245, 158, 11, 0.30)',
+    color: 'bg-[#FF9500]/12 text-[#C97300] dark:bg-[#FF9500]/18 dark:text-[#FF9F0A]',
+    textColor: 'text-[#FF9500] dark:text-[#FF9F0A]',
+    badgeBg: 'bg-[#FF9500]/12 dark:bg-[#FF9500]/18',
+    border: 'border-transparent',
+    accentHex: '#FF9500',
+    softTintBg: 'rgba(255, 149, 0, 0.14)',
+    glowHex: 'rgba(255, 149, 0, 0.28)',
   },
   Transportation: {
     label: 'Transportation',
-    color:
-      'bg-sky-50 text-sky-700 border-sky-200/90 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
-    textColor: 'text-sky-600 dark:text-sky-400',
-    badgeBg: 'bg-sky-50 dark:bg-sky-500/15',
-    border: 'border-sky-200 dark:border-sky-500/30',
-    accentHex: '#0ea5e9',
-    glowHex: 'rgba(14, 165, 233, 0.30)',
+    color: 'bg-[#007AFF]/12 text-[#0066D6] dark:bg-[#0A84FF]/18 dark:text-[#409CFF]',
+    textColor: 'text-[#007AFF] dark:text-[#0A84FF]',
+    badgeBg: 'bg-[#007AFF]/12 dark:bg-[#0A84FF]/18',
+    border: 'border-transparent',
+    accentHex: '#007AFF',
+    softTintBg: 'rgba(0, 122, 255, 0.14)',
+    glowHex: 'rgba(0, 122, 255, 0.28)',
   },
   Shopping: {
     label: 'Shopping',
-    color:
-      'bg-rose-50 text-rose-700 border-rose-200/90 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-500/30',
-    textColor: 'text-rose-600 dark:text-fuchsia-400',
-    badgeBg: 'bg-rose-50 dark:bg-fuchsia-500/15',
-    border: 'border-rose-200 dark:border-fuchsia-500/30',
-    accentHex: '#ec4899',
-    glowHex: 'rgba(236, 72, 153, 0.30)',
+    color: 'bg-[#FF2D55]/12 text-[#D70039] dark:bg-[#FF375F]/18 dark:text-[#FF6482]',
+    textColor: 'text-[#FF2D55] dark:text-[#FF375F]',
+    badgeBg: 'bg-[#FF2D55]/12 dark:bg-[#FF375F]/18',
+    border: 'border-transparent',
+    accentHex: '#FF2D55',
+    softTintBg: 'rgba(255, 45, 85, 0.14)',
+    glowHex: 'rgba(255, 45, 85, 0.28)',
   },
   Entertainment: {
     label: 'Entertainment',
-    color:
-      'bg-violet-50 text-violet-700 border-violet-200/90 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30',
-    textColor: 'text-violet-600 dark:text-violet-400',
-    badgeBg: 'bg-violet-50 dark:bg-violet-500/15',
-    border: 'border-violet-200 dark:border-violet-500/30',
-    accentHex: '#8b5cf6',
-    glowHex: 'rgba(139, 92, 246, 0.30)',
+    color: 'bg-[#AF52DE]/12 text-[#8938B8] dark:bg-[#BF5AF2]/18 dark:text-[#DA8FFF]',
+    textColor: 'text-[#AF52DE] dark:text-[#BF5AF2]',
+    badgeBg: 'bg-[#AF52DE]/12 dark:bg-[#BF5AF2]/18',
+    border: 'border-transparent',
+    accentHex: '#AF52DE',
+    softTintBg: 'rgba(175, 82, 222, 0.14)',
+    glowHex: 'rgba(175, 82, 222, 0.28)',
   },
   Utilities: {
     label: 'Bills & Utilities',
-    color:
-      'bg-teal-50 text-teal-700 border-teal-200/90 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
-    textColor: 'text-teal-600 dark:text-teal-400',
-    badgeBg: 'bg-teal-50 dark:bg-teal-500/15',
-    border: 'border-teal-200 dark:border-teal-500/30',
-    accentHex: '#14b8a6',
-    glowHex: 'rgba(20, 184, 166, 0.30)',
+    color: 'bg-[#30B0C7]/14 text-[#198296] dark:bg-[#40C8E0]/18 dark:text-[#64D2FF]',
+    textColor: 'text-[#30B0C7] dark:text-[#64D2FF]',
+    badgeBg: 'bg-[#30B0C7]/14 dark:bg-[#40C8E0]/18',
+    border: 'border-transparent',
+    accentHex: '#30B0C7',
+    softTintBg: 'rgba(48, 176, 199, 0.15)',
+    glowHex: 'rgba(48, 176, 199, 0.28)',
   },
   Other: {
     label: 'Other & Misc',
-    color:
-      'bg-indigo-50 text-indigo-700 border-indigo-200/90 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
-    textColor: 'text-indigo-600 dark:text-indigo-400',
-    badgeBg: 'bg-indigo-50 dark:bg-indigo-500/15',
-    border: 'border-indigo-200 dark:border-indigo-500/30',
-    accentHex: '#6366f1',
-    glowHex: 'rgba(99, 102, 241, 0.30)',
+    color: 'bg-[#5856D6]/12 text-[#4240B8] dark:bg-[#5E5CE6]/20 dark:text-[#9896FF]',
+    textColor: 'text-[#5856D6] dark:text-[#7D7AFF]',
+    badgeBg: 'bg-[#5856D6]/12 dark:bg-[#5E5CE6]/20',
+    border: 'border-transparent',
+    accentHex: '#5856D6',
+    softTintBg: 'rgba(88, 86, 214, 0.14)',
+    glowHex: 'rgba(88, 86, 214, 0.28)',
   },
 };
 

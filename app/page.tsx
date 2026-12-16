@@ -867,285 +867,269 @@ function ExpenseTrackerApp() {
   // Prevent SSR flash / hydration discrepancy
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090b] flex flex-col items-center justify-center space-y-3">
-        <div className="flex items-center gap-2.5 text-slate-500 dark:text-zinc-400 font-mono text-xs">
-          <Loader2 className="w-4 h-4 text-emerald-500 animate-spin" />
-          <span>LOADING TRACKER...</span>
+      <div className="min-h-screen bg-[#F2F2F7] dark:bg-black flex flex-col items-center justify-center space-y-3">
+        <div className="flex items-center gap-2.5 text-[#86868B] dark:text-[#98989D] text-[13px] font-medium">
+          <Loader2 className="w-4 h-4 text-[#007AFF] animate-spin" />
+          <span>Loading Tracker…</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen bg-transparent isolate overflow-x-hidden text-slate-900 dark:text-zinc-100 pb-24 sm:pb-14">
-      {/* Cheerful Pastel Ambient Corner Washes (z-0 above #F6F8FB / #09090b canvas, behind z-10 content) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
+    <div className="relative min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] pb-24 sm:pb-14">
+      {/* Transient Toast Notification Banner (iOS Pill Notification) */}
+      {toastMessage && (
         <div
-          className="absolute -top-36 -left-24 w-[660px] h-[540px] rounded-full blur-3xl transition-all duration-700"
-          style={{
-            background: 'radial-gradient(circle, var(--wash-1) 0%, transparent 70%)',
-          }}
-        />
-        <div
-          className="absolute -top-28 -right-24 w-[640px] h-[520px] rounded-full blur-3xl transition-all duration-700"
-          style={{
-            background: 'radial-gradient(circle, var(--wash-2) 0%, transparent 70%)',
-          }}
-        />
-      </div>
+          role="status"
+          className={`fixed top-16 right-4 sm:right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl backdrop-saturate-150 animate-fade-slide-in ${
+            toastMessage.variant === 'error'
+              ? 'bg-[#FF3B30]/95 text-white'
+              : toastMessage.variant === 'warning'
+              ? 'bg-[#FF9500]/95 text-white'
+              : 'bg-white/92 dark:bg-[#2C2C2E]/92 text-[#1D1D1F] dark:text-[#F5F5F7] ring-1 ring-black/[0.06] dark:ring-white/[0.10]'
+          }`}
+        >
+          {toastMessage.variant === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-white shrink-0" />
+          ) : toastMessage.variant === 'warning' ? (
+            <CloudOff className="w-4 h-4 text-white shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#34C759]" />
+          )}
+          <span>{toastMessage.text}</span>
+        </div>
+      )}
 
-      {/* Foreground Content Layer (z-10) */}
-      <div className="relative z-10">
-        {/* Transient Toast Notification Banner */}
-        {toastMessage && (
-          <div
-            role="status"
-            className={`fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs shadow-xl backdrop-blur-md animate-fade-slide-in ${
-              toastMessage.variant === 'error'
-                ? 'bg-rose-50/95 border-rose-200 text-rose-800 dark:bg-rose-950/95 dark:border-rose-700/80 dark:text-rose-200'
-                : toastMessage.variant === 'warning'
-                ? 'bg-amber-50/95 border-amber-200 text-amber-900 dark:bg-amber-950/95 dark:border-amber-700/80 dark:text-amber-200'
-                : 'bg-white/95 border-slate-200 text-slate-900 dark:bg-zinc-900/95 dark:border-white/15 dark:text-zinc-100'
-            }`}
-          >
-            {toastMessage.variant === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-            ) : toastMessage.variant === 'warning' ? (
-              <CloudOff className="w-4 h-4 text-amber-500 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-            )}
-            <span className="font-semibold">{toastMessage.text}</span>
-          </div>
-        )}
-
-        {/* Floating Pill Header (sticky top-2.5 sm:top-3 z-40) */}
-        <header className="sticky top-2.5 sm:top-3 z-40 px-3 sm:px-6">
-          <div className="max-w-7xl mx-auto rounded-2xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_28px_-8px_rgba(0,0,0,0.65)]">
-            <div className="px-3 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-3">
-              {/* Left: Colorful Rounded App Icon + Tracker Wordmark */}
-              <div className="flex items-center gap-2 shrink-0">
-                <div
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
+      {/* Authentic iOS 18 Vibrancy Sticky Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-white/75 dark:bg-[#1C1C1E]/75 backdrop-blur-2xl backdrop-saturate-150 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
+          <div className="h-[52px] sm:h-14 flex items-center justify-between gap-2 sm:gap-3">
+            {/* Left: Apple-style App Icon Squircle + Tracker Title */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-white shadow-xs"
+                style={{
+                  backgroundImage: 'var(--hero-gradient)',
+                }}
+              >
+                <WalletCards className="w-4 h-4" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold text-[17px] tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  Tracker
+                </span>
+                <span
+                  className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md"
                   style={{
-                    backgroundImage: 'var(--cta-gradient)',
-                    boxShadow: '0 6px 16px -4px var(--accent-glow)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-primary)',
                   }}
                 >
-                  <WalletCards className="w-4 h-4" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
-                    Tracker
-                  </span>
-                  <span
-                    className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-md border"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-primary)',
-                      borderColor: 'var(--accent-border)',
-                    }}
-                  >
-                    PHP
-                  </span>
-                </div>
-              </div>
-
-              {/* Center: LiveClockBadge (Desktop / Tablet) */}
-              <div className="hidden md:flex items-center">
-                <LiveClockBadge />
-              </div>
-
-              {/* Right: 3 Mood Dots, Light/Dark Toggle & Sync Status Pill */}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <MoodSwitcher />
-                <AuthBar
-                  isOnline={isOnline}
-                  isSyncing={isSyncing}
-                  pendingCount={pendingCount}
-                  onManualSync={() => flushSyncQueue(true)}
-                />
+                  PHP
+                </span>
               </div>
             </div>
 
-            {/* Mobile Live Clock Sub-strip */}
-            <div className="md:hidden border-t border-slate-200/70 dark:border-white/10 px-3 py-1 flex items-center justify-center">
+            {/* Center: LiveClockBadge (Desktop / Tablet) */}
+            <div className="hidden md:flex items-center">
               <LiveClockBadge />
             </div>
-          </div>
-        </header>
 
-        {/* Main Bento Dashboard Canvas */}
-        <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-5">
-          {isLoadingExpenses ? (
-            <div className="bento-card rounded-3xl p-8 flex items-center justify-center gap-2.5 text-xs font-mono text-slate-500 dark:text-zinc-400">
-              <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--accent-primary)' }} />
-              <span>Fetching your cloud transactions from Supabase...</span>
-            </div>
-          ) : (
-            <>
-              {/* Compact Always-Visible Top Gradient Summary Banner */}
-              <DashboardMetrics
-                summary={monthSummary}
-                selectedMonth={selectedMonth}
-                onSelectMonth={setSelectedMonth}
-                availableMonths={availableMonths}
-                todayDate={todayDate}
+            {/* Right: 3 Mood Dots, Light/Dark Toggle & Sync Status Pill */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <MoodSwitcher />
+              <AuthBar
+                isOnline={isOnline}
+                isSyncing={isSyncing}
+                pendingCount={pendingCount}
+                onManualSync={() => flushSyncQueue(true)}
               />
+            </div>
+          </div>
 
-              {/* Mobile Sticky Segmented Tab Switcher (< lg screens only) */}
-              <div
-                role="tablist"
-                aria-label="Dashboard sections"
-                className="lg:hidden sticky top-[92px] z-30"
-              >
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.65)]">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeMobileTab === 'log'}
-                    onClick={() => setActiveMobileTab('log')}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer ${
+          {/* Mobile Live Clock Sub-strip */}
+          <div className="md:hidden border-t border-black/[0.05] dark:border-white/[0.06] py-1.5 flex items-center justify-center">
+            <LiveClockBadge />
+          </div>
+        </div>
+      </header>
+
+      {/* Main iOS Grouped Canvas */}
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 space-y-3.5 sm:space-y-5">
+        {isLoadingExpenses ? (
+          <div className="ios-card rounded-[22px] p-8 flex items-center justify-center gap-2.5 text-[13px] font-medium text-[#86868B] dark:text-[#98989D]">
+            <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--ios-accent)' }} />
+            <span>Syncing your transactions…</span>
+          </div>
+        ) : (
+          <>
+            {/* Compact Always-Visible Apple Wallet Summary Banner */}
+            <DashboardMetrics
+              summary={monthSummary}
+              selectedMonth={selectedMonth}
+              onSelectMonth={setSelectedMonth}
+              availableMonths={availableMonths}
+              todayDate={todayDate}
+            />
+
+            {/* Genuine iOS Segmented Control (< lg screens only) */}
+            <div
+              role="tablist"
+              aria-label="Dashboard sections"
+              className="lg:hidden sticky top-[96px] z-30"
+            >
+              <div className="relative grid grid-cols-2 p-[3px] rounded-[13px] bg-[#E5E5EA]/90 dark:bg-[#2C2C2E]/90 backdrop-blur-xl">
+                {/* Sliding White Elevated Thumb */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-[10px] bg-white dark:bg-[#636366] shadow-[0_2px_8px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    activeMobileTab === 'insights' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeMobileTab === 'log'}
+                  onClick={() => setActiveMobileTab('log')}
+                  className={`relative z-10 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-[10px] text-[13px] font-semibold transition-colors duration-200 cursor-pointer ${
+                    activeMobileTab === 'log'
+                      ? 'text-[#1D1D1F] dark:text-white'
+                      : 'text-[#6E6E73] dark:text-[#98989D]'
+                  }`}
+                >
+                  <ReceiptText className="w-3.5 h-3.5 shrink-0" />
+                  <span>Log &amp; History</span>
+                  <span
+                    className={`text-[11px] font-semibold tabular-nums px-1.5 py-0.2 rounded-full ${
                       activeMobileTab === 'log'
-                        ? 'cta-accent-btn text-white'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                        ? 'bg-black/[0.06] dark:bg-white/20 text-[#1D1D1F] dark:text-white'
+                        : 'bg-black/[0.05] dark:bg-white/10 text-[#86868B] dark:text-[#98989D]'
                     }`}
                   >
-                    <ReceiptText className="w-3.5 h-3.5 shrink-0" />
-                    <span>Log &amp; History</span>
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                        activeMobileTab === 'log'
-                          ? 'bg-white/25 text-white'
-                          : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
-                      }`}
-                    >
-                      {monthSummary.expenseCount}
-                    </span>
-                  </button>
+                    {monthSummary.expenseCount}
+                  </span>
+                </button>
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeMobileTab === 'insights'}
-                    onClick={() => setActiveMobileTab('insights')}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer ${
-                      activeMobileTab === 'insights'
-                        ? 'cta-accent-btn text-white'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Insights &amp; Weeks</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Balanced Two-Column Main Workspace (Action-First on Mobile & Desktop) */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                {/* Left / Main Column (7 cols on Desktop; active on Mobile "Log & History" tab) */}
-                <div
-                  className={`${
-                    activeMobileTab === 'log' ? 'block' : 'hidden'
-                  } lg:block lg:col-span-7 space-y-4 sm:space-y-5`}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeMobileTab === 'insights'}
+                  onClick={() => setActiveMobileTab('insights')}
+                  className={`relative z-10 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-[10px] text-[13px] font-semibold transition-colors duration-200 cursor-pointer ${
+                    activeMobileTab === 'insights'
+                      ? 'text-[#1D1D1F] dark:text-white'
+                      : 'text-[#6E6E73] dark:text-[#98989D]'
+                  }`}
                 >
-                  {/* 1. Compact Collapsible Log New Expense Card */}
-                  <div ref={formRef}>
-                    <ExpenseForm
-                      onAddExpense={handleAddExpense}
-                      onInstantToast={(msg) => showToast(msg, 'error')}
-                      currentDateISO={todayDate}
-                      selectedMonth={selectedMonth}
-                      isOpen={isFormOpen}
-                      onToggleOpen={() => setIsFormOpen((p) => !p)}
-                    />
-                  </div>
-
-                  {/* 2. Transaction History Feed Directly Below — Zero Analytics Clutter In Between */}
-                  <ExpenseList
-                    expenses={expenses}
-                    onUpdateExpense={handleUpdateExpense}
-                    onDeleteExpense={handleDeleteExpense}
-                    selectedMonth={selectedMonth}
-                    onToast={(msg) => showToast(msg, 'error')}
-                    currentDateISO={todayDate}
-                  />
-                </div>
-
-                {/* Right Sticky Sidebar (5 cols on Desktop; active on Mobile "Insights & Weeks" tab) */}
-                <aside
-                  className={`${
-                    activeMobileTab === 'insights' ? 'block' : 'hidden'
-                  } lg:block lg:col-span-5 lg:sticky lg:top-20 space-y-4 sm:space-y-5`}
-                >
-                  {/* 1. College Term Weekly Subtotals (Compact 2-Column Bento Grid) */}
-                  <WeeklySubtotalsCard
-                    summary={monthSummary}
-                    selectedMonth={selectedMonth}
-                    todayDate={todayDate}
-                  />
-
-                  {/* 2. Top Category Highlight Card */}
-                  <TopCategoryCard summary={monthSummary} />
-
-                  {/* 3. Interactive Category Breakdown Card */}
-                  <CategoryBreakdown
-                    categories={monthSummary.categoryBreakdown}
-                    totalMonthlySpent={monthSummary.total}
-                  />
-
-                  {/* 4. Compact Backup / Portability Toolbar */}
-                  <DataExportImport
-                    expenses={expenses}
-                    onImportExpenses={handleImportExpenses}
-                    onResetToDemo={handleResetToDemo}
-                    onClearAll={handleClearAll}
-                    onToast={(msg) => showToast(msg, 'success')}
-                  />
-
-                  {/* Desktop-Only Keyboard & Sync Hints */}
-                  <div className="hidden md:flex flex-wrap items-center gap-x-4 gap-y-1 px-2 text-[11px] text-slate-400 dark:text-zinc-500">
-                    <span className="inline-flex items-center gap-1">
-                      <Command className="w-3 h-3" />
-                      <span>
-                        Press <kbd className="font-mono font-bold text-slate-600 dark:text-zinc-300">N</kbd> or{' '}
-                        <kbd className="font-mono font-bold text-slate-600 dark:text-zinc-300">/</kbd> to quick log
-                      </span>
-                    </span>
-                    <span>• Offline-first Supabase sync</span>
-                  </div>
-                </aside>
+                  <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Insights &amp; Weeks</span>
+                </button>
               </div>
-            </>
-          )}
-        </main>
-
-        {/* Mobile Sticky Quick Action Bar — Hidden whenever the form is actively open or any input is focused */}
-        {(!isFormOpen || activeMobileTab === 'insights') && !isInputFocused && (
-          <div className="lg:hidden fixed bottom-3 left-3.5 right-3.5 z-40 flex items-center justify-between p-2.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-slate-200/90 dark:border-white/10 backdrop-blur-xl shadow-2xl animate-fade-slide-in">
-            <div className="flex flex-col pl-2">
-              <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                Today&apos;s Spend
-              </span>
-              <span className="text-sm font-mono font-extrabold text-slate-900 dark:text-zinc-50 tabular-nums">
-                {formatCurrency(monthSummary.todayTotal)}
-              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={scrollToForm}
-              className="cta-accent-btn flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white font-bold text-xs active:scale-[0.98] transition-all duration-150 cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Quick Log</span>
-            </button>
-          </div>
+            {/* Balanced Two-Column Main Workspace (Action-First on Mobile & Desktop) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              {/* Left / Main Column (7 cols on Desktop; active on Mobile "Log & History" tab) */}
+              <div
+                className={`${
+                  activeMobileTab === 'log' ? 'block' : 'hidden'
+                } lg:block lg:col-span-7 space-y-4 sm:space-y-5`}
+              >
+                {/* 1. Compact Collapsible Log New Expense Card */}
+                <div ref={formRef}>
+                  <ExpenseForm
+                    onAddExpense={handleAddExpense}
+                    onInstantToast={(msg) => showToast(msg, 'error')}
+                    currentDateISO={todayDate}
+                    selectedMonth={selectedMonth}
+                    isOpen={isFormOpen}
+                    onToggleOpen={() => setIsFormOpen((p) => !p)}
+                  />
+                </div>
+
+                {/* 2. Transaction History Feed Directly Below */}
+                <ExpenseList
+                  expenses={expenses}
+                  onUpdateExpense={handleUpdateExpense}
+                  onDeleteExpense={handleDeleteExpense}
+                  selectedMonth={selectedMonth}
+                  onToast={(msg) => showToast(msg, 'error')}
+                  currentDateISO={todayDate}
+                />
+              </div>
+
+              {/* Right Sticky Sidebar (5 cols on Desktop; active on Mobile "Insights & Weeks" tab) */}
+              <aside
+                className={`${
+                  activeMobileTab === 'insights' ? 'block' : 'hidden'
+                } lg:block lg:col-span-5 lg:sticky lg:top-20 space-y-4 sm:space-y-5`}
+              >
+                {/* 1. College Term Weekly Subtotals */}
+                <WeeklySubtotalsCard
+                  summary={monthSummary}
+                  selectedMonth={selectedMonth}
+                  todayDate={todayDate}
+                />
+
+                {/* 2. Top Category Highlight Card */}
+                <TopCategoryCard summary={monthSummary} />
+
+                {/* 3. Interactive Category Breakdown Card */}
+                <CategoryBreakdown
+                  categories={monthSummary.categoryBreakdown}
+                  totalMonthlySpent={monthSummary.total}
+                />
+
+                {/* 4. Compact Backup / Portability Toolbar */}
+                <DataExportImport
+                  expenses={expenses}
+                  onImportExpenses={handleImportExpenses}
+                  onResetToDemo={handleResetToDemo}
+                  onClearAll={handleClearAll}
+                  onToast={(msg) => showToast(msg, 'success')}
+                />
+
+                {/* Desktop-Only Keyboard & Sync Hints */}
+                <div className="hidden md:flex flex-wrap items-center gap-x-4 gap-y-1 px-2 text-[12px] text-[#86868B] dark:text-[#98989D]">
+                  <span className="inline-flex items-center gap-1">
+                    <Command className="w-3 h-3" />
+                    <span>
+                      Press <kbd className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">N</kbd> or{' '}
+                      <kbd className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">/</kbd> to quick log
+                    </span>
+                  </span>
+                  <span>· Offline-first cloud sync</span>
+                </div>
+              </aside>
+            </div>
+          </>
         )}
-      </div>
+      </main>
+
+      {/* Mobile Sticky Quick Action Bar — Hidden whenever the form is open or any input is focused */}
+      {(!isFormOpen || activeMobileTab === 'insights') && !isInputFocused && (
+        <div className="lg:hidden fixed bottom-3 left-3.5 right-3.5 z-40 flex items-center justify-between p-2.5 pl-4 rounded-[20px] bg-white/88 dark:bg-[#1C1C1E]/90 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_10px_32px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.65),inset_0_0_0_0.5px_rgba(255,255,255,0.10)] animate-fade-slide-in">
+          <div className="flex flex-col">
+            <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D]">
+              Today&apos;s Spend
+            </span>
+            <span className="text-[15px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
+              {formatCurrency(monthSummary.todayTotal)}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToForm}
+            className="ios-cta-btn flex items-center gap-1.5 px-4 py-2.5 rounded-[14px] text-white font-semibold text-[13px] active:scale-[0.98] cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Quick Log</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1154,10 +1138,10 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F6F8FB] dark:bg-[#09090b] flex items-center justify-center">
-          <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-500 font-mono text-xs">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-            <span>INITIALIZING TRACKER...</span>
+        <div className="min-h-screen bg-[#F2F2F7] dark:bg-black flex items-center justify-center">
+          <div className="flex items-center gap-2 text-[#86868B] dark:text-[#98989D] text-[13px] font-medium">
+            <div className="w-2 h-2 rounded-full bg-[#007AFF] animate-ping" />
+            <span>Initializing Tracker…</span>
           </div>
         </div>
       }

@@ -413,23 +413,22 @@ export default function ExpenseForm({
   // Collapsed View (Allows user to hide form and browse history faster)
   if (!isOpen) {
     return (
-      <div className="bento-card rounded-3xl px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs min-w-0">
+      <div className="ios-card rounded-[22px] px-4 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center border shrink-0"
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
             style={{
               backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--accent-border)',
-              color: 'var(--accent-primary)',
+              color: 'var(--ios-accent)',
             }}
           >
             <PlusCircle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="font-bold text-slate-900 dark:text-zinc-100 truncate">
+            <div className="text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
               Log New Expense
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+            <div className="text-[12px] text-[#86868B] dark:text-[#98989D] truncate">
               Tap to add an entry
             </div>
           </div>
@@ -438,7 +437,7 @@ export default function ExpenseForm({
           <button
             type="button"
             onClick={onToggleOpen}
-            className="cta-accent-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-xs font-bold transition-all active:scale-[0.98] cursor-pointer shrink-0"
+            className="ios-cta-btn flex items-center gap-1 px-3.5 py-1.5 rounded-full text-white text-[12px] font-semibold active:scale-[0.97] cursor-pointer shrink-0"
           >
             <ChevronDown className="w-3.5 h-3.5" />
             <span>Expand</span>
@@ -451,27 +450,27 @@ export default function ExpenseForm({
   return (
     <section
       aria-label="Log New Expense"
-      className={`bento-card rounded-3xl overflow-hidden transition-all duration-200 ${
+      className={`ios-card rounded-[22px] overflow-hidden transition-all duration-200 ${
         isMonthLocked ? 'opacity-75' : ''
       }`}
     >
-      {/* Soft Mood-Tinted Header Strip */}
-      <div
-        className="px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/10"
-        style={{ backgroundColor: 'var(--accent-soft)' }}
-      >
+      {/* Clean iOS Grouped Header */}
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0"
-            style={{ backgroundImage: 'var(--cta-gradient)' }}
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--ios-accent)',
+            }}
           >
             <PlusCircle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-zinc-50 tracking-tight leading-tight">
+            <h2 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.015em] leading-tight">
               Log New Expense
             </h2>
-            <p className="hidden md:block text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+            <p className="hidden md:block text-[11px] font-medium text-[#86868B] dark:text-[#98989D]">
               Description → Enter → Amount → Enter
             </p>
           </div>
@@ -482,9 +481,9 @@ export default function ExpenseForm({
             <button
               type="button"
               onClick={() => setIsManagingPresets(!isManagingPresets)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white px-2.5 py-1 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] px-2.5 py-1 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3 h-3" />
+              <SlidersHorizontal className="w-3 h-3 text-[#86868B] dark:text-[#98989D]" />
               <span>{isManagingPresets ? 'Done' : 'Presets'}</span>
             </button>
           )}
@@ -495,39 +494,39 @@ export default function ExpenseForm({
               onClick={onToggleOpen}
               title="Collapse expense form"
               aria-label="Collapse expense form"
-              className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white p-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#86868B] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white transition-all duration-200 active:scale-95 cursor-pointer"
             >
-              <ChevronUp className="w-3.5 h-3.5" />
+              <ChevronUp className="w-4 h-4" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Form Body (Tightened on Mobile for Instant Action) */}
-      <div className="p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5">
+      {/* Form Body */}
+      <div className="p-4 sm:p-5 space-y-3 sm:space-y-3.5">
         {/* January 2027 Strict Lockdown Notice */}
         {isMonthLocked && (
-          <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
-            <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className="p-3 rounded-[14px] bg-[#FF9500]/12 dark:bg-[#FF9F0A]/16 flex items-center gap-2 text-[12px] text-[#B86800] dark:text-[#FF9F0A]">
+            <Lock className="w-4 h-4 shrink-0" />
             <span className="font-semibold">
-              January 2027 onwards is strictly locked (Read-Only). Logging and editing are disabled.
+              January 2027 onwards is strictly locked (Read-only). Logging and editing are disabled.
             </span>
           </div>
         )}
 
-        {/* Colorful Pastel One-Tap Quick Presets */}
+        {/* Soft Tinted One-Tap Quick Presets */}
         <div>
           {/* Preset management drawer */}
           {!isMonthLocked && isManagingPresets && (
-            <div className="p-3.5 mb-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-white/10 space-y-3">
+            <div className="p-3.5 mb-3 rounded-[16px] bg-[#F2F2F7] dark:bg-[#2C2C2E] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">
+                <span className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Manage Quick Presets
                 </span>
                 <button
                   type="button"
                   onClick={handleResetPresets}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200 underline cursor-pointer"
+                  className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF] hover:underline cursor-pointer"
                 >
                   Reset defaults
                 </button>
@@ -537,13 +536,13 @@ export default function ExpenseForm({
                 {presets.map((p) => (
                   <span
                     key={p.id}
-                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium px-2.5 py-1 rounded-full bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-2xs"
                   >
                     {p.label}
                     <button
                       type="button"
                       onClick={() => handleDeletePreset(p.id)}
-                      className="text-slate-400 hover:text-rose-500 ml-1 cursor-pointer"
+                      className="text-[#86868B] hover:text-[#FF3B30] ml-0.5 cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -553,14 +552,14 @@ export default function ExpenseForm({
 
               <form
                 onSubmit={handleAddPreset}
-                className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-white/10"
+                className="flex flex-wrap items-center gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]"
               >
                 <input
                   type="text"
                   placeholder="Name (e.g. Tricycle)"
                   value={newPresetLabel}
                   onChange={(e) => setNewPresetLabel(e.target.value)}
-                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-zinc-100 flex-1 min-w-[110px] focus:outline-none accent-input"
+                  className="text-[13px] bg-white dark:bg-[#1C1C1E] rounded-[11px] px-3 py-1.5 text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] flex-1 min-w-[110px] focus:outline-none ios-input"
                 />
                 <input
                   type="number"
@@ -570,12 +569,12 @@ export default function ExpenseForm({
                   value={newPresetAmount}
                   onKeyDown={blockInvalidAmountKeys}
                   onChange={(e) => setNewPresetAmount(e.target.value)}
-                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-zinc-100 w-20 focus:outline-none accent-input font-mono"
+                  className="text-[13px] bg-white dark:bg-[#1C1C1E] rounded-[11px] px-2.5 py-1.5 text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] w-20 focus:outline-none ios-input tabular-nums"
                 />
                 <select
                   value={newPresetCat}
                   onChange={(e) => setNewPresetCat(e.target.value as Category)}
-                  className="text-xs bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg px-2 py-1.5 text-slate-700 dark:text-zinc-200 focus:outline-none accent-input cursor-pointer"
+                  className="text-[13px] bg-white dark:bg-[#1C1C1E] rounded-[11px] px-2.5 py-1.5 text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input cursor-pointer"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -585,9 +584,9 @@ export default function ExpenseForm({
                 </select>
                 <button
                   type="submit"
-                  className="cta-accent-btn text-xs text-white px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer"
+                  className="ios-cta-btn text-[12px] text-white px-3.5 py-1.5 rounded-[11px] font-semibold cursor-pointer active:scale-95"
                 >
-                  + Add
+                  Add
                 </button>
               </form>
             </div>
@@ -595,8 +594,8 @@ export default function ExpenseForm({
 
           {/* Presets Horizontal Carousel */}
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 dark:text-zinc-500 shrink-0 pr-0.5">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
+            <span className="inline-flex items-center text-[#FF9500] shrink-0 pr-0.5" title="Quick presets">
+              <Zap className="w-3.5 h-3.5" />
             </span>
             {presets.map((preset) => {
               const config = CATEGORY_CONFIG[preset.category];
@@ -607,11 +606,13 @@ export default function ExpenseForm({
                   type="button"
                   disabled={isMonthLocked}
                   onClick={() => handlePresetClick(preset)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${config.color} ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap tabular-nums bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                     isFlashing ? 'animate-preset-flash' : ''
                   }`}
                 >
-                  {getSmallCategoryIcon(preset.category)}
+                  <span style={{ color: config.accentHex }}>
+                    {getSmallCategoryIcon(preset.category)}
+                  </span>
                   <span>{preset.label}</span>
                 </button>
               );
@@ -620,12 +621,12 @@ export default function ExpenseForm({
         </div>
 
         {/* Main Rapid Input Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 sm:space-y-3">
-          {/* Row 1: Description + Amount Side-by-Side on Mobile & Desktop */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-3">
+          {/* Row 1: Description + Amount Side-by-Side (Native iOS Filled Fields) */}
           <div className="flex flex-row items-start gap-2 sm:gap-2.5">
             {/* Description */}
             <div className="flex-1 min-w-0">
-              <label className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[11px] font-semibold tracking-wide text-[#86868B] dark:text-[#98989D] mb-1 pl-0.5">
                 Description
               </label>
               <div className="relative">
@@ -644,21 +645,21 @@ export default function ExpenseForm({
                   }}
                   onChange={(e) => handleDescriptionChange(e.target.value)}
                   placeholder={
-                    isMonthLocked ? 'Locked period' : 'Lunch, Tricycle, Grab...'
+                    isMonthLocked ? 'Locked period' : 'Lunch, Tricycle, Grab…'
                   }
-                  className={`w-full h-11 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-3 pr-10 sm:pr-12 text-sm font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full h-11 rounded-[14px] px-3.5 pr-11 text-[15px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] dark:placeholder:text-[#98989D] bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] focus:outline-none transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
                     showDescError
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                      : 'border-slate-200 dark:border-white/10 accent-input'
+                      ? 'ring-2 ring-[#FF3B30]/70 bg-white dark:bg-[#3A3A3C]'
+                      : 'ios-input'
                   }`}
                 />
                 <span
-                  className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono select-none ${
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium tabular-nums select-none ${
                     trimmedDescLen > 0 && trimmedDescLen < MIN_DESCRIPTION_LENGTH
-                      ? 'text-rose-500 font-bold'
+                      ? 'text-[#FF3B30] font-semibold'
                       : trimmedDescLen >= MAX_DESCRIPTION_LENGTH - 5
-                      ? 'text-amber-600 font-bold'
-                      : 'text-slate-400 dark:text-zinc-500'
+                      ? 'text-[#FF9500] font-semibold'
+                      : 'text-[#86868B] dark:text-[#98989D]'
                   }`}
                 >
                   {trimmedDescLen}/{MAX_DESCRIPTION_LENGTH}
@@ -666,7 +667,7 @@ export default function ExpenseForm({
               </div>
 
               {showDescError && (
-                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium animate-fade-slide-in">
+                <div className="flex items-center gap-1 text-[#FF3B30] dark:text-[#FF453A] text-[12px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{validation.errors.description}</span>
                 </div>
@@ -675,11 +676,11 @@ export default function ExpenseForm({
 
             {/* Amount */}
             <div className="w-32 sm:w-40 shrink-0">
-              <label className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[11px] font-semibold tracking-wide text-[#86868B] dark:text-[#98989D] mb-1 pl-0.5">
                 Amount
               </label>
               <div className="relative">
-                <span className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-400 font-mono font-bold text-sm select-none">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#86868B] dark:text-[#98989D] font-semibold text-[15px] select-none">
                   ₱
                 </span>
                 <input
@@ -703,16 +704,16 @@ export default function ExpenseForm({
                     }
                   }}
                   placeholder="0.00"
-                  className={`w-full h-11 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl pl-6 sm:pl-7 pr-2.5 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none transition-all tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full h-11 rounded-[14px] pl-7 pr-3 text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] dark:placeholder:text-[#98989D] bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] focus:outline-none transition-all duration-200 tabular-nums disabled:opacity-50 disabled:cursor-not-allowed ${
                     showAmountError
-                      ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                      : 'border-slate-200 dark:border-white/10 accent-input'
+                      ? 'ring-2 ring-[#FF3B30]/70 bg-white dark:bg-[#3A3A3C]'
+                      : 'ios-input'
                   }`}
                 />
               </div>
 
               {showAmountError && (
-                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-xs mt-1 font-medium animate-fade-slide-in">
+                <div className="flex items-center gap-1 text-[#FF3B30] dark:text-[#FF453A] text-[12px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{validation.errors.amount}</span>
                 </div>
@@ -720,15 +721,15 @@ export default function ExpenseForm({
             </div>
           </div>
 
-          {/* Row 2A: Compact One-Tap Colorful Category Pills */}
+          {/* Row 2A: Compact One-Tap iOS Category Pills */}
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div className="flex items-center justify-between mb-1.5 pl-0.5">
+              <span className="text-[11px] font-semibold tracking-wide text-[#86868B] dark:text-[#98989D]">
                 Category
               </span>
               {autoSuggestedCategory && !manualCategorySelected && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-zinc-400">
-                  <Sparkles className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#86868B] dark:text-[#98989D]">
+                  <Sparkles className="w-3 h-3" style={{ color: 'var(--ios-accent)' }} />
                   <span>Auto-matched</span>
                 </span>
               )}
@@ -744,13 +745,23 @@ export default function ExpenseForm({
                     type="button"
                     disabled={isMonthLocked}
                     onClick={() => handleCategorySelect(cat)}
-                    className={`inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl transition-all cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                    style={
                       isSelected
-                        ? `${config.color} font-bold shadow-xs ring-1 ring-current/30`
-                        : 'bg-slate-50 dark:bg-zinc-950/60 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/80 hover:text-slate-900 dark:hover:text-zinc-200 font-medium'
+                        ? {
+                            backgroundColor: config.accentHex,
+                            boxShadow: `0 4px 12px -4px ${config.glowHex}`,
+                          }
+                        : undefined
+                    }
+                    className={`inline-flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      isSelected
+                        ? 'text-white font-semibold'
+                        : 'bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium'
                     }`}
                   >
-                    {getSmallCategoryIcon(cat)}
+                    <span style={!isSelected ? { color: config.accentHex } : undefined}>
+                      {getSmallCategoryIcon(cat)}
+                    </span>
                     <span>{cat}</span>
                   </button>
                 );
@@ -762,7 +773,7 @@ export default function ExpenseForm({
           <div className="grid grid-cols-2 gap-2">
             {/* Date Picker */}
             <div>
-              <label className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[11px] font-semibold tracking-wide text-[#86868B] dark:text-[#98989D] mb-1 pl-0.5">
                 Date
               </label>
               <input
@@ -776,14 +787,14 @@ export default function ExpenseForm({
                   setDate(e.target.value);
                   setDirty((p) => ({ ...p, date: true }));
                 }}
-                className={`w-full h-10 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-2.5 text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full h-11 rounded-[14px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] focus:outline-none transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showDateError
-                    ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-slate-200 dark:border-white/10 accent-input'
+                    ? 'ring-2 ring-[#FF3B30]/70 bg-white dark:bg-[#3A3A3C]'
+                    : 'ios-input'
                 }`}
               />
               {showDateError && (
-                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-[11px] mt-1 font-medium animate-fade-slide-in">
+                <div className="flex items-center gap-1 text-[#FF3B30] dark:text-[#FF453A] text-[11px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{validation.errors.date}</span>
                 </div>
@@ -792,7 +803,7 @@ export default function ExpenseForm({
 
             {/* Time Picker */}
             <div>
-              <label className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1">
+              <label className="block text-[11px] font-semibold tracking-wide text-[#86868B] dark:text-[#98989D] mb-1 pl-0.5">
                 Time
               </label>
               <input
@@ -810,14 +821,14 @@ export default function ExpenseForm({
                   setTime(e.target.value);
                   setDirty((p) => ({ ...p, time: true }));
                 }}
-                className={`w-full h-10 bg-slate-50 focus:bg-white dark:bg-zinc-950/80 dark:focus:bg-zinc-950 border rounded-xl px-2.5 text-xs font-mono font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full h-11 rounded-[14px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] focus:outline-none transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   showTimeError
-                    ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-slate-200 dark:border-white/10 accent-input'
+                    ? 'ring-2 ring-[#FF3B30]/70 bg-white dark:bg-[#3A3A3C]'
+                    : 'ios-input'
                 }`}
               />
               {showTimeError && (
-                <div className="flex items-center gap-1 text-rose-500 dark:text-rose-400 text-[11px] mt-1 font-medium animate-fade-slide-in">
+                <div className="flex items-center gap-1 text-[#FF3B30] dark:text-[#FF453A] text-[11px] mt-1 font-medium animate-fade-slide-in">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{validation.errors.time}</span>
                 </div>
@@ -825,21 +836,21 @@ export default function ExpenseForm({
             </div>
           </div>
 
-          {/* Primary Full-Width Vibrant Gradient CTA Button */}
-          <div className="pt-0.5 space-y-1.5">
+          {/* Primary Full-Width Crisp iOS CTA Button */}
+          <div className="pt-1 space-y-2">
             <button
               type="submit"
               disabled={!validation.isValid || isMonthLocked}
-              className={`w-full py-2.5 sm:py-3 px-4 rounded-2xl font-bold text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer ${
+              className={`w-full h-11 px-4 rounded-[14px] font-semibold text-[15px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-center gap-2 cursor-pointer ${
                 !validation.isValid || isMonthLocked
-                  ? 'bg-slate-100 dark:bg-zinc-800/80 border border-slate-200 dark:border-white/10 text-slate-400 dark:text-zinc-500 cursor-not-allowed shadow-none'
-                  : 'cta-accent-btn text-white active:scale-[0.98]'
+                  ? 'bg-[#E5E5EA] dark:bg-[#2C2C2E] text-[#86868B] dark:text-[#636366] cursor-not-allowed shadow-none'
+                  : 'ios-cta-btn text-white active:scale-[0.98]'
               }`}
             >
               {justAdded ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-white stroke-[2.5]" />
-                  <span>Added to Ledger!</span>
+                  <span>Added to Ledger</span>
                 </>
               ) : isMonthLocked ? (
                 <>
@@ -848,18 +859,18 @@ export default function ExpenseForm({
                 </>
               ) : (
                 <>
-                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
                   <span>Log Expense</span>
-                  <span className="text-xs text-white/80 font-mono hidden md:inline ml-0.5">
+                  <span className="text-[12px] text-white/75 hidden md:inline ml-0.5">
                     ↵
                   </span>
                 </>
               )}
             </button>
 
-            <p className="flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 dark:text-zinc-500 text-center">
-              <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-              <span>Effective Nov 1, 2026 — Future dates &amp; Jan 2027+ locked.</span>
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#86868B] dark:text-[#98989D] text-center">
+              <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--ios-accent)' }} />
+              <span>Effective Nov 1, 2026 · Future dates &amp; Jan 2027+ locked</span>
             </p>
           </div>
         </form>

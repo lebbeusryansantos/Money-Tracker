@@ -27,7 +27,7 @@ export default function LiveClockBadge() {
     return (
       <div
         aria-hidden="true"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 text-[11px] font-mono h-7 w-44 sm:w-64 animate-pulse"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.045] dark:bg-[#2C2C2E] text-[12px] h-7 w-44 sm:w-64 animate-pulse"
       />
     );
   }
@@ -53,21 +53,21 @@ export default function LiveClockBadge() {
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-600 dark:text-zinc-300 tabular-nums"
-      title={`${fullDate} • ${fullDay} • ${timeStr}`}
+      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.04] dark:bg-[#2C2C2E] text-[12px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums tracking-[-0.01em]"
+      title={`${fullDate} · ${fullDay} · ${timeStr}`}
     >
-      <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+      <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ios-accent)' }} />
       {/* Compact on small screens */}
       <span className="lg:hidden whitespace-nowrap">
-        {shortDate} <span className="text-slate-300 dark:text-zinc-600">•</span> {shortDay}{' '}
-        <span className="text-slate-300 dark:text-zinc-600">•</span>{' '}
-        <span className="text-slate-900 dark:text-zinc-100 font-semibold">{timeStr}</span>
+        {shortDate} <span className="opacity-45">·</span> {shortDay}{' '}
+        <span className="opacity-45">·</span>{' '}
+        <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">{timeStr}</span>
       </span>
       {/* Full format on lg and above */}
       <span className="hidden lg:inline whitespace-nowrap">
-        {fullDate} <span className="text-slate-300 dark:text-zinc-600">•</span> {fullDay}{' '}
-        <span className="text-slate-300 dark:text-zinc-600">•</span>{' '}
-        <span className="text-slate-900 dark:text-zinc-100 font-semibold">{timeStr}</span>
+        {fullDate} <span className="opacity-45">·</span> {fullDay}{' '}
+        <span className="opacity-45">·</span>{' '}
+        <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">{timeStr}</span>
       </span>
     </div>
   );
