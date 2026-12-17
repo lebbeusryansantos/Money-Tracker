@@ -338,25 +338,25 @@ export default function ExpenseList({
   };
 
   return (
-    <section className="ios-card rounded-[22px] overflow-hidden">
-      {/* Header Row: Clean iOS Section Heading + Count/Total Pill */}
-      <div className="px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+    <section className="ios-card rounded-[24px] overflow-hidden">
+      {/* Header Row: Clean Section Heading + Count/Total Pill */}
+      <div className="px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[10px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <div className="ios-subtle w-8 h-8 rounded-[10px] flex items-center justify-center text-[#1D1D1F] dark:text-[#F5F5F7]">
             <ReceiptText className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-[16px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] tracking-[-0.02em] leading-tight">
               Transaction History
             </h2>
-            <p className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D]">
+            <p className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D]">
               Grouped by date &amp; College week
             </p>
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px] tabular-nums">
-          <span className="text-[#86868B] dark:text-[#98989D] font-medium">
+        <div className="ios-subtle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] tabular-nums">
+          <span className="text-[#6E7685] dark:text-[#98989D] font-medium">
             {filteredExpenses.length} {filteredExpenses.length === 1 ? 'entry' : 'entries'}
           </span>
           <span className="text-black/20 dark:text-white/20">·</span>
@@ -368,7 +368,7 @@ export default function ExpenseList({
 
       {/* January 2027 Onwards Strict Lock Banner */}
       {isMonthLocked && (
-        <div className="mx-4 sm:mx-5 mb-3 p-3 rounded-[14px] bg-[#FF9500]/12 dark:bg-[#FF9F0A]/16 flex items-center gap-2.5 text-[12px] text-[#B86800] dark:text-[#FF9F0A]">
+        <div className="mx-5 sm:mx-6 mb-3.5 p-3.5 rounded-[14px] bg-[#FF9500]/12 dark:bg-[#FF9F0A]/16 flex items-center gap-2.5 text-[12px] text-[#B86800] dark:text-[#FF9F0A]">
           <Lock className="w-4 h-4 shrink-0" />
           <span className="font-semibold">
             January 2027 onwards is strictly locked (Read-only). Editing and deletion are disabled.
@@ -376,26 +376,27 @@ export default function ExpenseList({
         </div>
       )}
 
-      {/* Compact Inline iOS Filter Toolbar */}
-      <div className="border-y border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-5 py-3 space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Streamlined Filter Toolbar: Single-Row Search+Sort & Single-Row Scrollable Category Pills */}
+      <div className="border-y border-black/[0.06] dark:border-white/[0.08] px-5 sm:px-6 py-3.5 space-y-3">
+        {/* Single Row: Search + Sort Dropdown */}
+        <div className="grid grid-cols-[1fr_auto] gap-2.5 items-center">
           {/* Compact iOS Search Bar */}
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-[#86868B] dark:text-[#98989D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative min-w-0">
+            <Search className="w-4 h-4 text-[#6E7685] dark:text-[#98989D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search history…"
               aria-label="Filter transaction history by keyword"
-              className="w-full h-9 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[11px] pl-8 pr-7 text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] dark:placeholder:text-[#98989D] focus:outline-none ios-input transition-all duration-200"
+              className="ios-field w-full h-10 rounded-[12px] pl-9 pr-8 text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#6E7685] dark:placeholder:text-[#98989D] focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search filter"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6E7685] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -403,8 +404,8 @@ export default function ExpenseList({
           </div>
 
           {/* Sort Dropdown */}
-          <div className="flex items-center gap-1.5 h-9 px-3 rounded-[11px] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px] text-[#1D1D1F] dark:text-[#F5F5F7] shrink-0">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#86868B] dark:text-[#98989D] shrink-0" />
+          <div className="ios-subtle flex items-center gap-1.5 h-10 px-3 rounded-[12px] text-[12px] text-[#1D1D1F] dark:text-[#F5F5F7] shrink-0">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#6E7685] dark:text-[#98989D] shrink-0" />
             <select
               value={sortBy}
               aria-label="Sort transactions"
@@ -417,21 +418,26 @@ export default function ExpenseList({
             >
               <option value="date-desc">Newest First</option>
               <option value="date-asc">Oldest First</option>
-              <option value="amount-desc">Highest Amount</option>
-              <option value="amount-asc">Lowest Amount</option>
+              <option value="amount-desc">Highest</option>
+              <option value="amount-asc">Lowest</option>
             </select>
           </div>
         </div>
 
-        {/* iOS Segmented Category Filter Strip */}
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] bg-[#E5E5EA]/75 dark:bg-[#2C2C2E]">
+        {/* Sleek Single-Row Horizontal Scrollable Category Pill Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
             onClick={() => setSelectedCategory('All')}
-            className={`text-[12px] px-3 py-1 rounded-[9px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer font-semibold ${
+            style={
               selectedCategory === 'All'
-                ? 'bg-white dark:bg-[#636366] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
+                ? { backgroundColor: 'var(--ios-accent)' }
+                : undefined
+            }
+            className={`text-[12px] px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer font-semibold ${
+              selectedCategory === 'All'
+                ? 'text-white shadow-xs'
+                : 'ios-subtle-interactive text-[#6E7685] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
             }`}
           >
             All
@@ -444,15 +450,23 @@ export default function ExpenseList({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`inline-flex items-center gap-1.5 text-[12px] px-2.5 py-1 rounded-[9px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer font-semibold ${
+                style={
                   isSelected
-                    ? 'bg-white dark:bg-[#636366] text-[#1D1D1F] dark:text-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-white'
+                    ? {
+                        backgroundColor: config.accentHex,
+                        boxShadow: `0 4px 12px -4px ${config.glowHex}`,
+                      }
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 text-[12px] px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer font-semibold ${
+                  isSelected
+                    ? 'text-white'
+                    : 'ios-subtle-interactive text-[#1D1D1F]/80 dark:text-[#F5F5F7]/80 hover:text-[#1D1D1F] dark:hover:text-white'
                 }`}
               >
                 <span
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: config.accentHex }}
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: isSelected ? '#FFFFFF' : config.accentHex }}
                 />
                 <span>{cat}</span>
               </button>
@@ -462,16 +476,16 @@ export default function ExpenseList({
       </div>
 
       {/* Itemized iOS Inset Grouped Transaction Feed */}
-      <div className="p-4 sm:p-5">
+      <div className="p-5 sm:p-6">
         {filteredExpenses.length === 0 ? (
-          <div className="rounded-[18px] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-10 text-center space-y-2">
-            <div className="w-11 h-11 rounded-[14px] bg-white dark:bg-[#1C1C1E] text-[#86868B] mx-auto flex items-center justify-center shadow-xs">
+          <div className="ios-subtle rounded-[18px] p-10 text-center space-y-2">
+            <div className="w-11 h-11 rounded-[14px] bg-white/90 dark:bg-[#1C1C1E] text-[#6E7685] mx-auto flex items-center justify-center shadow-xs">
               <Search className="w-5 h-5" />
             </div>
             <h4 className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
               No matching transactions
             </h4>
-            <p className="text-[13px] text-[#86868B] dark:text-[#98989D] max-w-sm mx-auto">
+            <p className="text-[13px] text-[#6E7685] dark:text-[#98989D] max-w-sm mx-auto">
               {searchQuery || selectedCategory !== 'All'
                 ? 'Try clearing your search or category filter.'
                 : 'No expenses logged for this month yet. Add your first entry above.'}
@@ -499,14 +513,14 @@ export default function ExpenseList({
               const customWeek = getCustomWeekForDate(group.date);
 
               return (
-                <div key={group.date} className="space-y-2">
-                  {/* Friendly iOS Section Header + College Week Tag */}
+                <div key={group.date} className="space-y-2.5">
+                  {/* Friendly Section Header + College Week Tag */}
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                         {label}
                       </span>
-                      <span className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
+                      <span className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums">
                         {subLabel}
                       </span>
                       {customWeek && (
@@ -528,7 +542,7 @@ export default function ExpenseList({
                       )}
                     </div>
 
-                    <div className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
+                    <div className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums">
                       Daily{' '}
                       <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold tracking-[-0.015em]">
                         {formatCurrency(group.subtotal)}
@@ -537,7 +551,7 @@ export default function ExpenseList({
                   </div>
 
                   {/* Inset Grouped Rows with Clean Hairline Dividers */}
-                  <div className="rounded-[18px] bg-[#F2F2F7]/55 dark:bg-[#2C2C2E]/65 divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
+                  <div className="ios-subtle rounded-[18px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
                     {group.items.map((item) => {
                       const catConfig = CATEGORY_CONFIG[item.category];
                       const isEditing = editingId === item.id;
@@ -551,24 +565,24 @@ export default function ExpenseList({
                         return (
                           <div
                             key={item.id}
-                            className="p-4 bg-white dark:bg-[#1C1C1E] space-y-3 animate-fade-slide-in"
+                            className="p-4 bg-white/95 dark:bg-[#1C1C1E]/95 space-y-3 animate-fade-slide-in"
                           >
                             <div className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-between">
                               <span>Edit Transaction</span>
-                              <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] hidden sm:inline">
+                              <span className="text-[11px] font-medium text-[#6E7685] dark:text-[#98989D] hidden sm:inline">
                                 Esc to cancel
                               </span>
                             </div>
 
                             {/* Line 1: Description & Amount */}
-                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
                               <div className="sm:col-span-7">
                                 <input
                                   type="text"
                                   maxLength={MAX_DESCRIPTION_LENGTH}
                                   value={editDesc}
                                   onChange={(e) => setEditDesc(e.target.value)}
-                                  className="w-full h-10 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[12px] px-3 text-[14px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input"
+                                  className="ios-field w-full h-11 rounded-[12px] px-3.5 text-[14px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none"
                                   placeholder="Description (min 3 chars)"
                                   autoFocus
                                 />
@@ -581,7 +595,7 @@ export default function ExpenseList({
 
                               <div className="sm:col-span-5">
                                 <div className="relative">
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#86868B] font-semibold text-[14px]">
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7685] font-semibold text-[14px]">
                                     ₱
                                   </span>
                                   <input
@@ -592,7 +606,7 @@ export default function ExpenseList({
                                     value={editAmount}
                                     onKeyDown={blockInvalidAmountKeys}
                                     onChange={(e) => setEditAmount(e.target.value)}
-                                    className="w-full h-10 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[12px] pl-7 pr-3 text-[14px] font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input"
+                                    className="ios-field w-full h-11 rounded-[12px] pl-7 pr-3 text-[14px] font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none"
                                     placeholder="0.00"
                                   />
                                 </div>
@@ -605,12 +619,12 @@ export default function ExpenseList({
                             </div>
 
                             {/* Line 2: Category, Date & Time */}
-                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
                               <div className="sm:col-span-4">
                                 <select
                                   value={editCategory}
                                   onChange={(e) => setEditCategory(e.target.value as Category)}
-                                  className="w-full h-10 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[12px] px-3 text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input cursor-pointer"
+                                  className="ios-field w-full h-11 rounded-[12px] px-3 text-[13px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none cursor-pointer"
                                 >
                                   {CATEGORIES.map((c) => (
                                     <option key={c} value={c}>
@@ -627,7 +641,7 @@ export default function ExpenseList({
                                   max={effectiveMaxDate}
                                   value={editDate}
                                   onChange={(e) => setEditDate(e.target.value)}
-                                  className="w-full h-10 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[12px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input cursor-pointer"
+                                  className="ios-field w-full h-11 rounded-[12px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none cursor-pointer"
                                 />
                                 {editErrors.date && (
                                   <span className="text-[11px] text-[#FF3B30] font-medium block mt-1">
@@ -647,7 +661,7 @@ export default function ExpenseList({
                                       : 'Edit time (00:00 to 23:59)'
                                   }
                                   onChange={(e) => setEditTime(e.target.value)}
-                                  className="w-full h-10 bg-[#F2F2F7] focus:bg-white dark:bg-[#2C2C2E] dark:focus:bg-[#3A3A3C] rounded-[12px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none ios-input cursor-pointer"
+                                  className="ios-field w-full h-11 rounded-[12px] px-3 text-[13px] font-medium tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none cursor-pointer"
                                 />
                                 {editErrors.time && (
                                   <span className="text-[11px] text-[#FF3B30] font-medium block mt-1">
@@ -657,7 +671,7 @@ export default function ExpenseList({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-[11px] text-[#86868B] dark:text-[#98989D]">
+                            <div className="flex items-center gap-1.5 text-[11px] text-[#6E7685] dark:text-[#98989D]">
                               <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--ios-accent)' }} />
                               <span>Effective Nov 1, 2026 · Future dates &amp; Jan 2027+ locked</span>
                             </div>
@@ -666,14 +680,14 @@ export default function ExpenseList({
                               <button
                                 type="button"
                                 onClick={handleCancelInlineEdit}
-                                className="px-3.5 py-1.5 rounded-[11px] bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[#1D1D1F] dark:text-[#F5F5F7] text-[13px] font-semibold transition-colors cursor-pointer"
+                                className="ios-subtle-interactive px-3.5 py-2 rounded-[11px] text-[#1D1D1F] dark:text-[#F5F5F7] text-[13px] font-semibold cursor-pointer"
                               >
                                 Cancel
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleSaveInlineEdit(item)}
-                                className="ios-cta-btn px-4 py-1.5 rounded-[11px] text-white font-semibold text-[13px] active:scale-95 cursor-pointer"
+                                className="ios-cta-btn px-4 py-2 rounded-[11px] text-white font-semibold text-[13px] active:scale-95 cursor-pointer"
                               >
                                 Save
                               </button>
@@ -682,14 +696,14 @@ export default function ExpenseList({
                         );
                       }
 
-                      // iOS Inset Grouped Transaction Row
+                      // Airy iOS Inset Grouped Transaction Row (py-3.5 px-4)
                       return (
                         <div
                           key={item.id}
-                          className="relative flex items-center justify-between px-3.5 py-3 sm:px-4 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors duration-150 group animate-fade-slide-in"
+                          className="relative flex items-center justify-between py-3.5 px-4 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors duration-150 group animate-fade-slide-in"
                         >
                           {/* Left: Crisp iOS Squircle Category Icon + Description & Meta */}
-                          <div className="flex items-center gap-3 min-w-0 pr-3">
+                          <div className="flex items-center gap-3.5 min-w-0 pr-3">
                             <div
                               className={`w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 ${catConfig.badgeBg} ${catConfig.textColor}`}
                             >
@@ -700,13 +714,13 @@ export default function ExpenseList({
                               <div className="text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate flex items-center gap-1.5">
                                 <span className="truncate">{item.description}</span>
                                 {isReadOnly && (
-                                  <span title="Read-only record" className="text-[#86868B]">
+                                  <span title="Read-only record" className="text-[#6E7685]">
                                     <Lock className="w-3 h-3 inline" />
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#86868B] dark:text-[#98989D] mt-0.5">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#6E7685] dark:text-[#98989D] mt-0.5">
                                 <span
                                   className={`text-[11px] font-semibold px-2 py-0.2 rounded-full ${catConfig.color}`}
                                 >
@@ -715,7 +729,7 @@ export default function ExpenseList({
 
                                 {(item.time ||
                                   (timeFeatureActive && item.date >= '2026-11-12' && item.createdAt)) && (
-                                  <span className="text-[12px] text-[#86868B] dark:text-[#98989D] tabular-nums inline-flex items-center gap-1">
+                                  <span className="text-[12px] text-[#6E7685] dark:text-[#98989D] tabular-nums inline-flex items-center gap-1">
                                     <Clock className="w-3 h-3 opacity-75" />
                                     <span>
                                       {formatTimeDisplay(
@@ -743,14 +757,14 @@ export default function ExpenseList({
                                     onClick={() => handleStartInlineEdit(item)}
                                     aria-label="Edit expense inline"
                                     title="Edit expense"
-                                    className="p-1.5 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.10] text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.10] text-[#6E7685] hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
                                   >
                                     <Edit3 className="w-3.5 h-3.5" />
                                   </button>
                                 ) : (
                                   <span
                                     title={permEdit.reason || 'Locked period'}
-                                    className="p-1.5 text-[#86868B]/40 cursor-not-allowed"
+                                    className="p-1.5 text-[#6E7685]/40 cursor-not-allowed"
                                   >
                                     <Lock className="w-3.5 h-3.5" />
                                   </span>
@@ -762,7 +776,7 @@ export default function ExpenseList({
                                     onClick={() => handlePromptDelete(item)}
                                     aria-label="Delete expense"
                                     title="Delete expense"
-                                    className="p-1.5 rounded-full hover:bg-[#FF3B30]/12 text-[#86868B] hover:text-[#FF3B30] dark:hover:text-[#FF453A] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-full hover:bg-[#FF3B30]/12 text-[#6E7685] hover:text-[#FF3B30] dark:hover:text-[#FF453A] transition-colors cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -773,7 +787,7 @@ export default function ExpenseList({
                             {isMonthLocked && (
                               <span
                                 title="January 2027 onwards locked (Read-only)"
-                                className="text-[#86868B]/50 p-1"
+                                className="text-[#6E7685]/50 p-1"
                               >
                                 <Lock className="w-3.5 h-3.5" />
                               </span>

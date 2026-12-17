@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#F2F2F7",
+  themeColor: "#EAF1FB",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Tracker — Daily Expense Tracker",
   description:
-    "Clean, refined iOS-inspired personal daily expense tracker with real-time Supabase cloud sync and offline support.",
+    "Refined iOS 18 glassmorphic daily expense tracker with customizable themes, real-time Supabase cloud sync, and offline support.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -33,10 +33,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-mood="blue"
+      data-theme="sky-glass"
       className={`${inter.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] font-sans antialiased selection:bg-[#007AFF]/20 selection:text-[#007AFF] dark:selection:text-[#0A84FF] transition-colors duration-200">
+      <body className="min-h-screen font-sans antialiased selection:bg-[#007AFF]/20 selection:text-[#007AFF] dark:selection:text-[#0A84FF] transition-colors duration-300">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

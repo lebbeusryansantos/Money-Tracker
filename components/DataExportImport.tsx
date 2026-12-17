@@ -117,19 +117,19 @@ export default function DataExportImport({
   };
 
   return (
-    <div className="ios-card rounded-[22px] p-4 sm:p-5 space-y-3">
+    <div className="ios-card rounded-[24px] p-5 sm:p-6 space-y-3.5">
       {/* Compact Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Download className="w-4 h-4" style={{ color: 'var(--ios-accent)' }} />
-          <h3 className="text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
             Backup &amp; Portability
           </h3>
         </div>
         <button
           type="button"
           onClick={handlePromptClear}
-          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#86868B] hover:text-[#FF3B30] dark:hover:text-[#FF453A] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6E7685] hover:text-[#FF3B30] dark:hover:text-[#FF453A] transition-colors cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>Clear All</span>
@@ -137,14 +137,14 @@ export default function DataExportImport({
       </div>
 
       {/* Soft iOS Pill Buttons */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => {
             exportToCSV(expenses);
             onToast('Exported expenses to CSV');
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
+          className="ios-subtle-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 cursor-pointer"
         >
           <FileSpreadsheet className="w-3.5 h-3.5 text-[#34C759]" />
           <span>CSV</span>
@@ -156,7 +156,7 @@ export default function DataExportImport({
             exportToJSON(expenses);
             onToast('Exported backup JSON');
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
+          className="ios-subtle-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 cursor-pointer"
         >
           <FileCode className="w-3.5 h-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
           <span>JSON</span>
@@ -169,7 +169,7 @@ export default function DataExportImport({
             setImportPreview(null);
             fileInputRef.current?.click();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
+          className="ios-subtle-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5 text-[#AF52DE]" />
           <span>Import</span>
@@ -178,7 +178,7 @@ export default function DataExportImport({
         <button
           type="button"
           onClick={handlePromptReset}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer"
+          className="ios-subtle-interactive inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-[#FF9500]" />
           <span>Sample Data</span>

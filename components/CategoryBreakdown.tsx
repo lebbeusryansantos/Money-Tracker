@@ -47,16 +47,16 @@ export default function CategoryBreakdown({
     : null;
 
   return (
-    <div className="ios-card rounded-[22px] p-4 sm:p-5 space-y-4">
+    <div className="ios-card rounded-[24px] p-5 sm:p-6 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <PieChart className="w-4 h-4" style={{ color: 'var(--ios-accent)' }} />
-          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
             Category Breakdown
           </h3>
         </div>
-        <span className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
+        <span className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums">
           {activeCategories.length} active
         </span>
       </div>
@@ -65,7 +65,7 @@ export default function CategoryBreakdown({
       {totalMonthlySpent > 0 ? (
         <div className="space-y-3">
           {/* Interactive Hover Readout */}
-          <div className="min-h-[34px] flex items-center justify-between px-3 py-1.5 rounded-[12px] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px]">
+          <div className="ios-subtle min-h-[36px] flex items-center justify-between px-3.5 py-2 rounded-[12px] text-[12px]">
             {hoveredSummary ? (
               <>
                 <span className="flex items-center gap-2 text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">
@@ -79,14 +79,14 @@ export default function CategoryBreakdown({
                 </span>
                 <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold tracking-[-0.015em] tabular-nums">
                   {formatCurrency(hoveredSummary.total)}{' '}
-                  <span className="text-[#86868B] dark:text-[#98989D] font-medium">
+                  <span className="text-[#6E7685] dark:text-[#98989D] font-medium">
                     ({hoveredSummary.percentage}%)
                   </span>
                 </span>
               </>
             ) : (
               <>
-                <span className="text-[#86868B] dark:text-[#98989D] font-medium">
+                <span className="text-[#6E7685] dark:text-[#98989D] font-medium">
                   Hover a segment to inspect
                 </span>
                 <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold tracking-[-0.015em] tabular-nums">
@@ -97,7 +97,7 @@ export default function CategoryBreakdown({
           </div>
 
           {/* Crisp Segmented Horizontal Bar */}
-          <div className="w-full h-3.5 rounded-full flex gap-[3px] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-[2.5px]">
+          <div className="ios-subtle w-full h-3.5 rounded-full flex gap-[3px] p-[2.5px]">
             {activeCategories.map((item) => {
               const config = CATEGORY_CONFIG[item.category];
               const isHovered = hoveredCat === item.category;
@@ -126,7 +126,7 @@ export default function CategoryBreakdown({
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-[#86868B] dark:text-[#98989D]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-[#6E7685] dark:text-[#98989D]">
             {activeCategories.map((item) => {
               const config = CATEGORY_CONFIG[item.category];
               const isHovered = hoveredCat === item.category;
@@ -160,18 +160,18 @@ export default function CategoryBreakdown({
           </div>
         </div>
       ) : (
-        <div className="p-5 rounded-[16px] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-center space-y-1">
+        <div className="ios-subtle p-5 rounded-[16px] text-center space-y-1">
           <p className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             No category activity
           </p>
-          <p className="text-[12px] text-[#86868B] dark:text-[#98989D]">
+          <p className="text-[12px] text-[#6E7685] dark:text-[#98989D]">
             Log an expense to see your category breakdown.
           </p>
         </div>
       )}
 
       {/* iOS Inset Grouped Category Rows */}
-      <div className="rounded-[16px] bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/70 divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
+      <div className="ios-subtle rounded-[16px] divide-y divide-black/[0.06] dark:divide-white/[0.08] overflow-hidden">
         {categories.map((item) => {
           const config = CATEGORY_CONFIG[item.category];
           const hasSpend = item.total > 0;
@@ -182,7 +182,7 @@ export default function CategoryBreakdown({
               key={item.category}
               onMouseEnter={() => hasSpend && setHoveredCat(item.category)}
               onMouseLeave={() => setHoveredCat(null)}
-              className={`px-3 py-2.5 transition-colors duration-150 ${
+              className={`px-3.5 py-3 transition-colors duration-150 ${
                 hasSpend
                   ? isHovered
                     ? 'bg-black/[0.03] dark:bg-white/[0.05]'
@@ -201,7 +201,7 @@ export default function CategoryBreakdown({
                     <span className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                       {item.category}
                     </span>
-                    <span className="text-[11px] text-[#86868B] dark:text-[#98989D] tabular-nums ml-1.5">
+                    <span className="text-[11px] text-[#6E7685] dark:text-[#98989D] tabular-nums ml-1.5">
                       {item.count} {item.count === 1 ? 'item' : 'items'}
                     </span>
                   </div>
@@ -211,13 +211,13 @@ export default function CategoryBreakdown({
                   <span className="text-[13px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                     {formatCurrency(item.total)}
                   </span>
-                  <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums w-9 text-right">
+                  <span className="text-[11px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums w-9 text-right">
                     {item.percentage}%
                   </span>
                 </div>
               </div>
 
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{

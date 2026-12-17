@@ -1,95 +1,203 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Default Mood: iOS Blue / Titanium */
+/* ==========================================================================
+   THEME 1 (DEFAULT): iOS Sky Glass (Light)
+   Dreamy pastel sky-blue, periwinkle, and soft mint mesh wallpaper
+   ========================================================================== */
 :root,
-:root[data-mood="blue"] {
-  --background: #F2F2F7;
+:root[data-theme="sky-glass"] {
+  --background: #EAF1FB;
   --foreground: #1D1D1F;
+  --muted-fg: #6E7685;
   --ios-accent: #007AFF;
   --accent-primary: #007AFF;
-  --accent-mid: #2B6EF2;
-  --accent-soft: rgba(0, 122, 255, 0.11);
-  --accent-border: rgba(0, 122, 255, 0.24);
-  --accent-ring: rgba(0, 122, 255, 0.35);
-  --accent-glow: rgba(0, 122, 255, 0.28);
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --accent-ring: rgba(0, 122, 255, 0.34);
+  --accent-glow: rgba(0, 122, 255, 0.30);
+
+  /* Layered Atmospheric Mesh Blobs */
+  --mesh-1: rgba(56, 189, 248, 0.36);
+  --mesh-2: rgba(129, 140, 248, 0.30);
+  --mesh-3: rgba(52, 211, 153, 0.26);
+  --mesh-4: rgba(196, 181, 253, 0.24);
+
+  /* Frosted Translucent Glass Surfaces */
+  --header-bg: rgba(255, 255, 255, 0.72);
+  --header-border: rgba(255, 255, 255, 0.75);
+  --card-bg: rgba(255, 255, 255, 0.74);
+  --card-border: rgba(255, 255, 255, 0.85);
+  --card-shadow: 0 8px 30px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --surface-subtle: rgba(235, 241, 249, 0.78);
+  --surface-subtle-hover: rgba(224, 233, 246, 0.92);
+  --surface-input: rgba(241, 245, 251, 0.88);
+  --surface-input-focus: rgba(255, 255, 255, 0.98);
+  --segment-track: rgba(226, 234, 246, 0.86);
+
+  /* Apple Wallet Hero Card & Primary CTA */
   --hero-gradient:
-    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 48%),
-    radial-gradient(at 90% 85%, rgba(88, 86, 214, 0.38) 0%, transparent 55%),
-    linear-gradient(135deg, #007AFF 0%, #2B6EF2 52%, #5856D6 100%);
+    radial-gradient(at 14% 12%, rgba(255, 255, 255, 0.28) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(88, 86, 214, 0.42) 0%, transparent 55%),
+    linear-gradient(135deg, #007AFF 0%, #2B6EF2 50%, #5856D6 100%);
   --cta-bg: #007AFF;
   --cta-bg-hover: #0066D6;
   color-scheme: light;
 }
 
-/* Mood 2: Apple Mint / Emerald */
-:root[data-mood="mint"] {
-  --ios-accent: #10B981;
-  --accent-primary: #059669;
-  --accent-mid: #0EA5A4;
-  --accent-soft: rgba(16, 185, 129, 0.11);
-  --accent-border: rgba(16, 185, 129, 0.24);
-  --accent-ring: rgba(16, 185, 129, 0.35);
-  --accent-glow: rgba(14, 165, 164, 0.26);
+/* ==========================================================================
+   THEME 2: Warm Matcha & Cream (Light)
+   Cozy editorial warm cream/latte canvas with soft peach & sage ambient glows
+   ========================================================================== */
+:root[data-theme="matcha-cream"] {
+  --background: #F7F3EC;
+  --foreground: #23201B;
+  --muted-fg: #756D60;
+  --ios-accent: #1F7A5A;
+  --accent-primary: #1F7A5A;
+  --accent-soft: rgba(31, 122, 90, 0.12);
+  --accent-ring: rgba(31, 122, 90, 0.34);
+  --accent-glow: rgba(31, 122, 90, 0.28);
+
+  --mesh-1: rgba(251, 191, 134, 0.36);
+  --mesh-2: rgba(110, 191, 149, 0.30);
+  --mesh-3: rgba(253, 224, 155, 0.34);
+  --mesh-4: rgba(167, 215, 197, 0.28);
+
+  --header-bg: rgba(255, 252, 246, 0.76);
+  --header-border: rgba(255, 250, 240, 0.85);
+  --card-bg: rgba(255, 252, 246, 0.78);
+  --card-border: rgba(255, 251, 243, 0.90);
+  --card-shadow: 0 8px 30px rgba(68, 52, 30, 0.065), 0 1px 2px rgba(68, 52, 30, 0.03);
+  --surface-subtle: rgba(240, 233, 220, 0.72);
+  --surface-subtle-hover: rgba(232, 223, 206, 0.90);
+  --surface-input: rgba(244, 238, 227, 0.88);
+  --surface-input-focus: rgba(255, 253, 249, 0.98);
+  --segment-track: rgba(234, 226, 212, 0.88);
+
   --hero-gradient:
-    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.24) 0%, transparent 48%),
-    radial-gradient(at 88% 85%, rgba(2, 132, 199, 0.34) 0%, transparent 55%),
-    linear-gradient(135deg, #10B981 0%, #0EA5A4 52%, #0284C7 100%);
-  --cta-bg: #10B981;
-  --cta-bg-hover: #059669;
+    radial-gradient(at 14% 12%, rgba(255, 252, 240, 0.26) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(16, 185, 129, 0.32) 0%, transparent 55%),
+    linear-gradient(135deg, #1B6B50 0%, #2B8A68 52%, #47A884 100%);
+  --cta-bg: #1F7A5A;
+  --cta-bg-hover: #176248;
+  color-scheme: light;
 }
 
-/* Mood 3: Sunset Titanium */
-:root[data-mood="sunset"],
-:root[data-mood="coral"] {
-  --ios-accent: #FF2D55;
+/* ==========================================================================
+   THEME 3: Sunset Blush (Vibrant Light)
+   Soft rose, lavender, and warm apricot daylight mesh backdrop
+   ========================================================================== */
+:root[data-theme="sunset-blush"] {
+  --background: #FBF1F5;
+  --foreground: #231922;
+  --muted-fg: #7D6A79;
+  --ios-accent: #E6294D;
   --accent-primary: #E6294D;
-  --accent-mid: #FF6B4A;
-  --accent-soft: rgba(255, 45, 85, 0.11);
-  --accent-border: rgba(255, 45, 85, 0.24);
-  --accent-ring: rgba(255, 45, 85, 0.35);
-  --accent-glow: rgba(255, 45, 85, 0.26);
+  --accent-soft: rgba(230, 41, 77, 0.12);
+  --accent-ring: rgba(230, 41, 77, 0.34);
+  --accent-glow: rgba(255, 45, 85, 0.30);
+
+  --mesh-1: rgba(251, 113, 133, 0.32);
+  --mesh-2: rgba(192, 132, 252, 0.30);
+  --mesh-3: rgba(253, 186, 116, 0.34);
+  --mesh-4: rgba(244, 114, 182, 0.24);
+
+  --header-bg: rgba(255, 250, 252, 0.74);
+  --header-border: rgba(255, 255, 255, 0.82);
+  --card-bg: rgba(255, 255, 255, 0.75);
+  --card-border: rgba(255, 255, 255, 0.88);
+  --card-shadow: 0 8px 30px rgba(96, 24, 62, 0.06), 0 1px 2px rgba(96, 24, 62, 0.03);
+  --surface-subtle: rgba(247, 234, 240, 0.74);
+  --surface-subtle-hover: rgba(242, 223, 232, 0.90);
+  --surface-input: rgba(250, 240, 245, 0.88);
+  --surface-input-focus: rgba(255, 255, 255, 0.98);
+  --segment-track: rgba(244, 226, 235, 0.86);
+
   --hero-gradient:
-    radial-gradient(at 12% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 48%),
-    radial-gradient(at 90% 85%, rgba(175, 82, 222, 0.38) 0%, transparent 55%),
-    linear-gradient(135deg, #FF6B4A 0%, #FF2D55 52%, #AF52DE 100%);
-  --cta-bg: #FF2D55;
-  --cta-bg-hover: #E02447;
+    radial-gradient(at 14% 12%, rgba(255, 245, 238, 0.28) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(175, 82, 222, 0.36) 0%, transparent 55%),
+    linear-gradient(135deg, #FF6B4A 0%, #FF2D55 52%, #E83E8C 100%);
+  --cta-bg: #E6294D;
+  --cta-bg-hover: #CC1E3F;
+  color-scheme: light;
 }
 
-/* True iOS OLED Dark Mode */
-:root.dark {
-  --background: #000000;
+/* ==========================================================================
+   THEME 4: Midnight OLED (Dark)
+   True iOS dark mode (#05060A) with deep sapphire & indigo ambient aurora glows
+   ========================================================================== */
+:root[data-theme="midnight-oled"] {
+  --background: #05060A;
   --foreground: #F5F5F7;
+  --muted-fg: #98989D;
+  --ios-accent: #0A84FF;
+  --accent-primary: #0A84FF;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --accent-ring: rgba(10, 132, 255, 0.42);
+  --accent-glow: rgba(10, 132, 255, 0.34);
+
+  --mesh-1: rgba(37, 99, 235, 0.34);
+  --mesh-2: rgba(99, 102, 241, 0.30);
+  --mesh-3: rgba(139, 92, 246, 0.22);
+  --mesh-4: rgba(14, 165, 233, 0.18);
+
+  --header-bg: rgba(20, 22, 28, 0.76);
+  --header-border: rgba(255, 255, 255, 0.09);
+  --card-bg: rgba(28, 28, 30, 0.78);
+  --card-border: rgba(255, 255, 255, 0.10);
+  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --surface-subtle: rgba(44, 44, 46, 0.76);
+  --surface-subtle-hover: rgba(58, 58, 60, 0.90);
+  --surface-input: rgba(44, 44, 46, 0.88);
+  --surface-input-focus: rgba(58, 58, 60, 0.96);
+  --segment-track: rgba(44, 44, 46, 0.86);
+
+  --hero-gradient:
+    radial-gradient(at 14% 12%, rgba(255, 255, 255, 0.22) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(109, 40, 217, 0.48) 0%, transparent 56%),
+    linear-gradient(135deg, #0A84FF 0%, #3B5BDB 52%, #6D28D9 100%);
+  --cta-bg: #0A84FF;
+  --cta-bg-hover: #0070E0;
   color-scheme: dark;
 }
 
-:root.dark[data-mood="blue"] {
-  --ios-accent: #0A84FF;
-  --accent-primary: #0A84FF;
-  --accent-soft: rgba(10, 132, 255, 0.16);
-  --accent-ring: rgba(10, 132, 255, 0.42);
-  --cta-bg: #0A84FF;
-  --cta-bg-hover: #0070E0;
-}
+/* ==========================================================================
+   THEME 5: Cyber Emerald (Dark)
+   Deep obsidian canvas with rich emerald & teal aurora mesh
+   ========================================================================== */
+:root[data-theme="cyber-emerald"] {
+  --background: #040B0A;
+  --foreground: #ECFDF5;
+  --muted-fg: #8AA39B;
+  --ios-accent: #34D399;
+  --accent-primary: #34D399;
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --accent-ring: rgba(52, 211, 153, 0.40);
+  --accent-glow: rgba(16, 185, 129, 0.34);
 
-:root.dark[data-mood="mint"] {
-  --ios-accent: #30D158;
-  --accent-primary: #30D158;
-  --accent-soft: rgba(48, 209, 88, 0.16);
-  --accent-ring: rgba(48, 209, 88, 0.40);
+  --mesh-1: rgba(16, 185, 129, 0.32);
+  --mesh-2: rgba(20, 184, 166, 0.28);
+  --mesh-3: rgba(6, 182, 212, 0.22);
+  --mesh-4: rgba(52, 211, 153, 0.18);
+
+  --header-bg: rgba(12, 24, 22, 0.78);
+  --header-border: rgba(52, 211, 153, 0.14);
+  --card-bg: rgba(18, 28, 26, 0.80);
+  --card-border: rgba(110, 231, 183, 0.12);
+  --card-shadow: 0 12px 34px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(167, 243, 208, 0.08);
+  --surface-subtle: rgba(28, 44, 41, 0.78);
+  --surface-subtle-hover: rgba(36, 58, 54, 0.92);
+  --surface-input: rgba(26, 42, 39, 0.88);
+  --surface-input-focus: rgba(34, 54, 50, 0.98);
+  --segment-track: rgba(24, 38, 35, 0.88);
+
+  --hero-gradient:
+    radial-gradient(at 14% 12%, rgba(255, 255, 255, 0.22) 0%, transparent 48%),
+    radial-gradient(at 88% 85%, rgba(8, 145, 178, 0.45) 0%, transparent 56%),
+    linear-gradient(135deg, #059669 0%, #0D9488 52%, #0891B2 100%);
   --cta-bg: #10B981;
   --cta-bg-hover: #059669;
-}
-
-:root.dark[data-mood="sunset"],
-:root.dark[data-mood="coral"] {
-  --ios-accent: #FF375F;
-  --accent-primary: #FF375F;
-  --accent-soft: rgba(255, 55, 95, 0.16);
-  --accent-ring: rgba(255, 55, 95, 0.40);
-  --cta-bg: #FF375F;
-  --cta-bg-hover: #E6294D;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -107,49 +215,87 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition: background-color 300ms ease, color 250ms ease;
 }
 
-/* iOS 18 Elevated Grouped Card Surface */
+/* Frosted Translucent Glass Navigation Bar */
+.ios-header {
+  background-color: var(--header-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  border-bottom: 1px solid var(--header-border);
+}
+
+/* Frosted Translucent Glass Card Surface */
 .ios-card {
-  background-color: #FFFFFF;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
 }
 
-.dark .ios-card {
-  background-color: #1C1C1E;
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.45);
+/* Theme-Aware Subtle Surface & Inputs */
+.ios-subtle {
+  background-color: var(--surface-subtle);
+}
+
+.ios-subtle-interactive {
+  background-color: var(--surface-subtle);
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-subtle-interactive:hover {
+  background-color: var(--surface-subtle-hover);
+}
+
+.ios-field {
+  background-color: var(--surface-input);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ios-field:focus {
+  background-color: var(--surface-input-focus);
+  box-shadow: 0 0 0 2.5px var(--accent-ring);
+}
+
+.ios-segment-track {
+  background-color: var(--segment-track);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
 }
 
 /* Apple Wallet Mesh Hero Card */
 .ios-wallet-card {
   background-image: var(--hero-gradient);
-  box-shadow: 0 12px 32px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 14px 36px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: background-image 300ms ease, box-shadow 300ms ease;
-}
-
-/* Native iOS Filled Input Focus Ring */
-.ios-input:focus {
-  box-shadow: 0 0 0 2.5px var(--accent-ring);
 }
 
 /* Crisp iOS Primary Action Button */
 .ios-cta-btn {
   background-color: var(--cta-bg);
-  box-shadow: 0 4px 14px -4px var(--accent-glow);
+  box-shadow: 0 6px 18px -5px var(--accent-glow);
   transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
 }
 
 .ios-cta-btn:hover:not(:disabled) {
   background-color: var(--cta-bg-hover);
-  box-shadow: 0 6px 18px -4px var(--accent-glow);
+  box-shadow: 0 8px 22px -4px var(--accent-glow);
+}
+
+/* Subtle Fine-Grain Wallpaper Overlay */
+.mesh-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 /* Smooth Spring Entrance & Subtle Feedback Keyframes */
 @keyframes fadeSlideIn {
   0% {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -159,6 +305,21 @@ body {
 
 .animate-fade-slide-in {
   animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes presetFlash {
@@ -177,7 +338,7 @@ body {
   animation: presetFlash 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Minimalist iOS-style Scrollbar */
+/* Minimalist Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -204,10 +365,13 @@ body {
   background: rgba(235, 235, 245, 0.35);
 }
 
-/* Utility to hide scrollbar cleanly */
+/* Utility to hide scrollbars cleanly on horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar,
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+.no-scrollbar,
 .scrollbar-none {
   -ms-overflow-style: none;
 }
@@ -217,7 +381,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native date & time pickers follow active Light / Dark mode */
+/* Native date & time pickers follow active Light / Dark theme */
 input[type="date"],
 input[type="time"] {
   color-scheme: light;

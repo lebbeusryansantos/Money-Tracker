@@ -302,20 +302,20 @@ export function WeeklySubtotalsCard({
       : 'Weekly intervals';
 
   return (
-    <div className="ios-card rounded-[22px] p-4 sm:p-5 space-y-3.5">
+    <div className="ios-card rounded-[24px] p-5 sm:p-6 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <BarChart3 className="w-4 h-4 shrink-0" style={{ color: 'var(--ios-accent)' }} />
-          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+          <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
             Weekly Subtotals
           </h3>
         </div>
-        <span className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D] truncate">
+        <span className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] truncate">
           {weeklySubtitle}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         {summary.weeklySubtotals.map((week: WeeklySubtotal, idx: number) => {
           const barPercent =
             maxWeeklyTotal > 0
@@ -336,14 +336,14 @@ export function WeeklySubtotalsCard({
                     }
                   : undefined
               }
-              className={`rounded-[16px] p-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`rounded-[16px] p-3.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isLastOdd ? 'col-span-2' : ''
               } ${
                 isActiveWeek
                   ? ''
                   : isNonZero
-                  ? 'bg-[#F2F2F7]/80 dark:bg-[#2C2C2E]'
-                  : 'bg-[#F2F2F7]/50 dark:bg-[#2C2C2E]/60 opacity-60'
+                  ? 'ios-subtle'
+                  : 'ios-subtle opacity-60'
               }`}
             >
               <div className="flex items-center justify-between gap-1 mb-0.5">
@@ -358,13 +358,13 @@ export function WeeklySubtotalsCard({
                     Current
                   </span>
                 ) : (
-                  <span className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums shrink-0">
-                    {week.count} {week.count === 1 ? 'tx' : 'tx'}
+                  <span className="text-[11px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums shrink-0">
+                    {week.count} tx
                   </span>
                 )}
               </div>
 
-              <div className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] mb-1.5 truncate">
+              <div className="text-[11px] font-medium text-[#6E7685] dark:text-[#98989D] mb-1.5 truncate">
                 {week.dateRange}
               </div>
 
@@ -372,7 +372,7 @@ export function WeeklySubtotalsCard({
                 {formatCurrency(week.total)}
               </div>
 
-              <div className="w-full bg-black/[0.06] dark:bg-white/[0.09] h-1.5 rounded-full overflow-hidden mt-2">
+              <div className="w-full bg-black/[0.07] dark:bg-white/[0.10] h-1.5 rounded-full overflow-hidden mt-2">
                 <div
                   className="h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
@@ -390,29 +390,29 @@ export function WeeklySubtotalsCard({
 }
 
 /**
- * Top Category Highlight Card (iOS Apple Health / Wallet Card Style)
+ * Top Category Highlight Card (Frosted Glass Style)
  */
 export function TopCategoryCard({ summary }: { summary: MonthSummary }) {
   const topCategory = summary.categoryBreakdown.find((c) => c.total > 0) || null;
   const topCatConfig = topCategory ? CATEGORY_CONFIG[topCategory.category] : null;
 
   return (
-    <div className="ios-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-3 min-w-0">
+    <div className="ios-card rounded-[24px] p-5 sm:p-6 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3.5 min-w-0">
         {topCategory && topCatConfig ? (
           <div
-            className={`w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 ${topCatConfig.badgeBg} ${topCatConfig.textColor}`}
+            className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 ${topCatConfig.badgeBg} ${topCatConfig.textColor}`}
           >
             {getCategoryIcon(topCategory.category)}
           </div>
         ) : (
-          <div className="w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#86868B] dark:text-[#98989D]">
+          <div className="ios-subtle w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 text-[#6E7685] dark:text-[#98989D]">
             <Award className="w-4 h-4" />
           </div>
         )}
 
         <div className="min-w-0">
-          <div className="text-[12px] font-medium text-[#86868B] dark:text-[#98989D]">
+          <div className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D]">
             Top Category
           </div>
           {topCategory && topCatConfig ? (
@@ -427,7 +427,7 @@ export function TopCategoryCard({ summary }: { summary: MonthSummary }) {
               </span>
             </div>
           ) : (
-            <div className="text-[13px] font-medium text-[#86868B] dark:text-[#98989D] mt-0.5">
+            <div className="text-[13px] font-medium text-[#6E7685] dark:text-[#98989D] mt-0.5">
               No spend yet this month
             </div>
           )}
@@ -440,12 +440,12 @@ export function TopCategoryCard({ summary }: { summary: MonthSummary }) {
             <div className="text-[17px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
               {formatCurrency(topCategory.total)}
             </div>
-            <div className="text-[11px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums">
+            <div className="text-[11px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums">
               {topCategory.count} {topCategory.count === 1 ? 'item' : 'items'}
             </div>
           </>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#86868B] dark:text-[#98989D] tabular-nums">
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6E7685] dark:text-[#98989D] tabular-nums">
             <Flame className="w-3.5 h-3.5" style={{ color: 'var(--ios-accent)' }} />
             <span>{summary.activeDaysCount}d</span>
           </span>

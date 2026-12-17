@@ -27,7 +27,7 @@ export default function LiveClockBadge() {
     return (
       <div
         aria-hidden="true"
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.045] dark:bg-[#2C2C2E] text-[12px] h-7 w-44 sm:w-64 animate-pulse"
+        className="ios-subtle inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] h-7 w-44 sm:w-64 animate-pulse"
       />
     );
   }
@@ -53,7 +53,7 @@ export default function LiveClockBadge() {
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.04] dark:bg-[#2C2C2E] text-[12px] font-medium text-[#86868B] dark:text-[#98989D] tabular-nums tracking-[-0.01em]"
+      className="ios-subtle inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums tracking-[-0.01em]"
       title={`${fullDate} · ${fullDay} · ${timeStr}`}
     >
       <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ios-accent)' }} />
