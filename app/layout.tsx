@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
+import { ExpensesProvider } from "@/components/ExpensesProvider";
+import AppShell from "@/components/AppShell";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -19,7 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Tracker — Daily Expense Tracker",
   description:
-    "Refined iOS 18 glassmorphic daily expense tracker with customizable themes, real-time Supabase cloud sync, and offline support.",
+    "Refined iOS 18 glassmorphic daily expense tracker with customizable themes, statistics, PDF/Excel reports, and real-time Supabase cloud sync.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -37,7 +39,11 @@ export default function RootLayout({
       className={`${inter.variable} antialiased`}
     >
       <body className="min-h-screen font-sans antialiased selection:bg-[#007AFF]/20 selection:text-[#007AFF] dark:selection:text-[#0A84FF] transition-colors duration-300">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ExpensesProvider>
+            <AppShell>{children}</AppShell>
+          </ExpensesProvider>
+        </AuthProvider>
       </body>
     </html>
   );
