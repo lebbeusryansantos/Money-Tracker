@@ -4,9 +4,9 @@ import React from 'react';
 import { Category, MonthSummary, WeeklySubtotal } from '@/lib/types';
 import { CATEGORY_CONFIG, formatCurrency } from '@/lib/utils';
 import {
-  isJanuary2027Onwards,
   APP_START_MONTH,
-  MAX_ALLOWED_MONTH,
+  getClientTodayDateISO,
+  isPeriodLocked,
 } from '@/lib/dateUtils';
 import {
   ChevronLeft,
@@ -66,14 +66,18 @@ export default function DashboardMetrics({
   selectedMonth,
   onSelectMonth,
   availableMonths,
-  todayDate = '2026-12-16',
+  todayDate = getClientTodayDateISO(),
 }: DashboardMetricsProps) {
+  const currentMonthKey = todayDate.slice(0, 7);
+  const effectiveCurrentMonthKey =
+    currentMonthKey < APP_START_MONTH ? APP_START_MONTH : currentMonthKey;
+
   const currentIndex = availableMonths.indexOf(selectedMonth);
   const hasPrevious = currentIndex >= 0 && currentIndex < availableMonths.length - 1;
   const hasNext = currentIndex > 0;
 
   const isAtStartMonth = selectedMonth <= APP_START_MONTH;
-  const isAtMaxMonth = selectedMonth >= MAX_ALLOWED_MONTH;
+  const isAtMaxMonth = selectedMonth >= effectiveCurrentMonthKey;
 
   const goToPrevMonth = () => {
     if (selectedMonth <= APP_START_MONTH) return;
@@ -91,29 +95,22 @@ export default function DashboardMetrics({
   };
 
   const goToNextMonth = () => {
-    if (selectedMonth >= MAX_ALLOWED_MONTH) return;
+    if (selectedMonth >= effectiveCurrentMonthKey) return;
     if (hasNext) {
       const nextCandidate = availableMonths[currentIndex - 1];
-      if (isJanuary2027Onwards(nextCandidate)) return;
+      if (nextCandidate > effectiveCurrentMonthKey) return;
       onSelectMonth(nextCandidate);
     } else {
       const [y, m] = selectedMonth.split('-').map(Number);
       const nextDate = new Date(y, m, 1);
       const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-      if (isJanuary2027Onwards(nextKey)) return;
+      if (nextKey > effectiveCurrentMonthKey) return;
       onSelectMonth(nextKey);
     }
   };
 
-  const currentMonthKey = todayDate.slice(0, 7);
-  const effectiveCurrentMonthKey =
-    currentMonthKey > MAX_ALLOWED_MONTH
-      ? MAX_ALLOWED_MONTH
-      : currentMonthKey < APP_START_MONTH
-      ? APP_START_MONTH
-      : currentMonthKey;
   const isCurrentMonth = selectedMonth === effectiveCurrentMonthKey;
-  const isJan2027Locked = isJanuary2027Onwards(selectedMonth);
+  const isSelectedLocked = isPeriodLocked(selectedMonth, effectiveCurrentMonthKey);
 
   const monthProgressPct = Math.round(
     (summary.daysElapsed / Math.max(1, summary.totalDaysInMonth)) * 100
@@ -171,8 +168,8 @@ export default function DashboardMetrics({
               <button
                 type="button"
                 onClick={goToNextMonth}
-                disabled={isAtMaxMonth || isJan2027Locked}
-                title={isAtMaxMonth ? 'January 2027 onwards is strictly locked' : 'Next month'}
+                disabled={isAtMaxMonth || isSelectedLocked}
+                title={isAtMaxMonth ? 'Future months are locked' : 'Next month'}
                 aria-label="Next month"
                 className="p-1 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
               >
@@ -192,7 +189,7 @@ export default function DashboardMetrics({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {isJan2027Locked || summary.isLocked || selectedMonth > currentMonthKey ? (
+            {isSelectedLocked || summary.isLocked || selectedMonth > effectiveCurrentMonthKey ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/25 ring-1 ring-inset ring-white/20 text-white">
                 <Lock className="w-3 h-3" />
                 <span>Read-only</span>
@@ -286,7 +283,7 @@ export default function DashboardMetrics({
 export function WeeklySubtotalsCard({
   summary,
   selectedMonth,
-  todayDate = '2026-12-16',
+  todayDate = getClientTodayDateISO(),
 }: {
   summary: MonthSummary;
   selectedMonth: string;
@@ -299,7 +296,7 @@ export function WeeklySubtotalsCard({
       ? 'Nov 30 – Dec 31 (College)'
       : selectedMonth === '2026-11'
       ? 'Nov 1 – Nov 29'
-      : 'Weekly intervals';
+      : 'Calendar weeks (Mon–Sun)';
 
   return (
     <div className="ios-card rounded-[24px] p-5 sm:p-6 space-y-4">

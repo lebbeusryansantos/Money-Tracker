@@ -8,6 +8,7 @@ import {
   parseJSON,
   formatCurrency,
   formatMonthKey,
+  getTodayDateString,
 } from '@/lib/utils';
 import {
   exportToPDF,
@@ -41,7 +42,7 @@ interface DataExportImportProps {
 
 export default function DataExportImport({
   expenses,
-  selectedMonth = '2026-12',
+  selectedMonth = getTodayDateString().slice(0, 7),
   onImportExpenses,
   onResetToDemo,
   onClearAll,
@@ -279,7 +280,7 @@ export default function DataExportImport({
       </div>
 
       <p className="text-[11px] text-[#6E7685] dark:text-[#98989D] leading-relaxed">
-        PDF &amp; Excel exports include itemized rows, Daily Totals, and College Weekly Totals. Import accepts <span className="font-semibold">.xlsx</span>, <span className="font-semibold">.json</span>, and <span className="font-semibold">.csv</span>.
+        PDF &amp; Excel exports include itemized rows, Daily Totals, and Weekly Totals. Import accepts <span className="font-semibold">.xlsx</span>, <span className="font-semibold">.json</span>, and <span className="font-semibold">.csv</span>.
       </p>
 
       {/* Hidden file input */}

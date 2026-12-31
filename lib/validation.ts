@@ -5,14 +5,12 @@ import {
   getCurrentTimeHHMM,
   getClientTodayDateISO,
   APP_START_DATE,
-  MAX_ALLOWED_DATE,
-  LOCKED_START_DATE,
 } from './dateUtils';
 
 export const MAX_SINGLE_EXPENSE_AMOUNT = 1_000_000.0;
 export const MIN_DESCRIPTION_LENGTH = 3;
 export const MAX_DESCRIPTION_LENGTH = 60;
-export { APP_START_DATE, MAX_ALLOWED_DATE };
+export { APP_START_DATE };
 
 /**
  * Sanitizes input text to prevent XSS / script injection.
@@ -128,8 +126,7 @@ export function validateCategory(raw: string): { isValid: boolean; error?: strin
 /**
  * Validates date format and enforces:
  * - Strictly beginning on November 1, 2026 (2026-11-01)
- * - Strictly locked January 2027 onwards (2027-01-01+)
- * - Rejects future dates beyond today/maxDate
+ * - Dynamic upper bound: date <= todayISO (future dates strictly locked)
  */
 export function validateDate(
   raw: string,
@@ -150,21 +147,20 @@ export function validateDate(
     };
   }
 
-  // Strict January 2027 onwards lock
-  if (raw >= LOCKED_START_DATE) {
-    return {
-      isValid: false,
-      error: 'January 2027 onwards is strictly locked. No logging or modifications allowed.',
-    };
-  }
-
-  const dateObj = new Date(raw);
-  if (isNaN(dateObj.getTime())) {
+  const [y, m, d] = raw.split('-').map(Number);
+  const dateObj = new Date(Date.UTC(y, m - 1, d));
+  if (
+    isNaN(dateObj.getTime()) ||
+    dateObj.getUTCFullYear() !== y ||
+    dateObj.getUTCMonth() + 1 !== m ||
+    dateObj.getUTCDate() !== d
+  ) {
     return { isValid: false, error: 'Invalid calendar date' };
   }
 
-  if (maxDate && raw > maxDate) {
-    return { isValid: false, error: `Future dates beyond today (${maxDate}) are locked` };
+  const effectiveMax = maxDate || getClientTodayDateISO();
+  if (raw > effectiveMax) {
+    return { isValid: false, error: `Future dates beyond today (${effectiveMax}) are locked` };
   }
 
   return { isValid: true };

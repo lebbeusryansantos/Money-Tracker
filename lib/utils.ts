@@ -7,6 +7,7 @@ import {
   MonthSummary,
   generateUUID,
 } from './types';
+import { APP_START_DATE, APP_START_MONTH, getClientTodayDateISO } from './dateUtils';
 
 export const CATEGORIES: Category[] = [
   'Food',
@@ -341,11 +342,12 @@ export function formatCompactCurrency(amount: number): string {
 }
 
 /**
- * Returns today's ISO date string (YYYY-MM-DD) based on local time
+ * Returns today's ISO date string (YYYY-MM-DD) based on local time.
+ * Uses deterministic APP_START_DATE during SSR/prerender for Next.js 16 cacheComponents compatibility.
  */
 export function getTodayDateString(): string {
   if (typeof window === 'undefined') {
-    return '2026-11-11';
+    return APP_START_DATE;
   }
   const now = new Date();
   const year = now.getFullYear();
@@ -411,6 +413,15 @@ export function formatMonthKey(monthKey: string): string {
 }
 
 /**
+ * Returns formatted short month label e.g. "Jan 2027"
+ */
+export function formatShortMonthKey(monthKey: string): string {
+  const [year, month] = monthKey.split('-').map(Number);
+  const date = new Date(year, month - 1, 1);
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+/**
  * Returns the number of days in a given month (YYYY-MM)
  */
 export function getDaysInMonth(monthKey: string): number {
@@ -424,7 +435,7 @@ export interface CustomWeekDefinition {
   startDate: string;
   endDate: string;
   dateRange: string;
-  monthGroup: '2026-11' | '2026-12';
+  monthGroup: string;
 }
 
 export const CUSTOM_WEEKS_SCHEDULE: CustomWeekDefinition[] = [
@@ -513,17 +524,35 @@ export const CUSTOM_WEEKS_SCHEDULE: CustomWeekDefinition[] = [
 ];
 
 /**
- * Finds the custom college/calendar week definition for a given ISO date (YYYY-MM-DD).
+ * Finds the week definition for a given ISO date (YYYY-MM-DD).
+ * - Uses exact custom schedule for Nov 2026 & Dec 2026 (College Term)
+ * - Automatically computes Monday–Sunday calendar weeks clipped to month boundaries for Jan 2027+
  */
 export function getCustomWeekForDate(dateStr: string): CustomWeekDefinition | undefined {
-  return CUSTOM_WEEKS_SCHEDULE.find(
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return undefined;
+
+  const customMatch = CUSTOM_WEEKS_SCHEDULE.find(
     (w) => dateStr >= w.startDate && dateStr <= w.endDate
   );
+  if (customMatch) {
+    return customMatch;
+  }
+
+  const monthKey = dateStr.slice(0, 7);
+  const monthWeeks = getMonthWeeks(monthKey);
+  const matched = monthWeeks.find((w) => dateStr >= w.startDate && dateStr <= w.endDate);
+  if (!matched) return undefined;
+
+  return {
+    ...matched,
+    monthGroup: monthKey,
+  };
 }
 
 /**
  * Returns weekly intervals for a given month (YYYY-MM).
- * Uses custom schedule definitions for November 2026 & December 2026 (College Term).
+ * - November 2026 & December 2026: exact custom & College Term schedules
+ * - January 2027 onward: clean Monday–Sunday calendar weeks clipped to month boundaries
  */
 export function getMonthWeeks(monthKey: string): {
   weekIndex: number;
@@ -543,6 +572,7 @@ export function getMonthWeeks(monthKey: string): {
   }
 
   const [year, month] = monthKey.split('-').map(Number);
+  if (!year || !month) return [];
   const totalDays = new Date(year, month, 0).getDate();
   const weeks = [];
 
@@ -565,8 +595,8 @@ export function getMonthWeeks(monthKey: string): {
     const endMonth = endObj.toLocaleDateString('en-US', { month: 'short' });
 
     const dateRange =
-      startMonth === endMonth
-        ? `${startMonth} ${currentStart} – ${currentEnd}`
+      currentStart === currentEnd
+        ? `${startMonth} ${currentStart} (${startObj.toLocaleDateString('en-US', { weekday: 'short' })})`
         : `${startMonth} ${currentStart} – ${endMonth} ${currentEnd}`;
 
     weeks.push({
@@ -682,8 +712,8 @@ export function calculateMonthSummary(
     };
   }).sort((a, b) => b.total - a.total);
 
-  const isFuture = monthKey > currentMonthKey || monthKey >= '2027-01';
-  const isLocked = isFuture || monthKey < '2026-11';
+  const isFuture = monthKey > currentMonthKey;
+  const isLocked = isFuture || monthKey < APP_START_MONTH;
 
   return {
     monthKey,
@@ -782,7 +812,8 @@ export function parseCSV(csvText: string): Expense[] {
       const amountStr = tokens[3].replace(/[₱,$\s]/g, '');
       const amount = parseFloat(amountStr);
 
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '2026-11-01' || date >= '2027-01-01') {
+      const todayISO = getClientTodayDateISO();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < APP_START_DATE || date > todayISO) {
         continue; // skip invalid or out-of-period date
       }
 
@@ -821,14 +852,15 @@ export function parseJSON(jsonText: string): Expense[] {
     throw new Error('Invalid JSON: expected an array of expenses.');
   }
 
+  const todayISO = getClientTodayDateISO();
   const validExpenses: Expense[] = [];
   for (const item of data) {
     if (
       item &&
       typeof item.description === 'string' &&
       typeof item.date === 'string' &&
-      item.date >= '2026-11-01' &&
-      item.date < '2027-01-01' &&
+      item.date >= APP_START_DATE &&
+      item.date <= todayISO &&
       typeof item.amount === 'number' &&
       item.amount > 0
     ) {

@@ -23,7 +23,7 @@ import {
   isTimeFeatureEnabled,
   formatTimeDisplay,
   getCurrentTimeHHMM,
-  isJanuary2027Onwards,
+  isPeriodLocked,
   APP_START_DATE,
 } from '@/lib/dateUtils';
 import { useAuth, checkExpensePermission } from '@/lib/permissions';
@@ -66,7 +66,7 @@ export default function ExpenseList({
   const { currentUser } = useAuth();
   const todayISO = currentDateISO || getClientTodayDateISO();
   const effectiveMaxDate = getEffectiveMaxDate(todayISO);
-  const isMonthLocked = isJanuary2027Onwards(selectedMonth);
+  const isMonthLocked = isPeriodLocked(selectedMonth, todayISO.slice(0, 7));
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
@@ -245,8 +245,8 @@ export default function ExpenseList({
 
   // Start Inline Editing
   const handleStartInlineEdit = (item: Expense) => {
-    if (isJanuary2027Onwards(item.date) || isMonthLocked) {
-      if (onToast) onToast('January 2027 onwards is strictly locked (Read-Only). Editing disabled.');
+    if (isMonthLocked || !isRecordEditable(item.date, todayISO)) {
+      if (onToast) onToast('This record falls in a locked period (Read-Only). Editing disabled.');
       return;
     }
 
@@ -317,8 +317,8 @@ export default function ExpenseList({
   };
 
   const handlePromptDelete = (item: Expense) => {
-    if (isJanuary2027Onwards(item.date) || isMonthLocked) {
-      if (onToast) onToast('January 2027 onwards is strictly locked (Read-Only). Deletion disabled.');
+    if (isMonthLocked || !isRecordEditable(item.date, todayISO)) {
+      if (onToast) onToast('This record falls in a locked period (Read-Only). Deletion disabled.');
       return;
     }
 
@@ -350,7 +350,7 @@ export default function ExpenseList({
               Transaction History
             </h2>
             <p className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D]">
-              Grouped by date &amp; College week
+              Grouped by date &amp; week
             </p>
           </div>
         </div>
@@ -366,12 +366,12 @@ export default function ExpenseList({
         </div>
       </div>
 
-      {/* January 2027 Onwards Strict Lock Banner */}
+      {/* Locked Period Banner */}
       {isMonthLocked && (
         <div className="mx-5 sm:mx-6 mb-3.5 p-3.5 rounded-[14px] bg-[#FF9500]/12 dark:bg-[#FF9F0A]/16 flex items-center gap-2.5 text-[12px] text-[#B86800] dark:text-[#FF9F0A]">
           <Lock className="w-4 h-4 shrink-0" />
           <span className="font-semibold">
-            January 2027 onwards is strictly locked (Read-only). Editing and deletion are disabled.
+            This period is locked (Read-only). Editing and deletion are disabled.
           </span>
         </div>
       )}
@@ -507,8 +507,7 @@ export default function ExpenseList({
           <div className="space-y-5">
             {groupedByDate.map((group) => {
               const { label, subLabel } = formatRelativeDate(group.date);
-              const isGroupLocked =
-                isJanuary2027Onwards(group.date) || !isRecordEditable(group.date, todayISO);
+              const isGroupLocked = !isRecordEditable(group.date, todayISO);
               const timeFeatureActive = isTimeFeatureEnabled(group.date);
               const customWeek = getCustomWeekForDate(group.date);
 
@@ -673,7 +672,7 @@ export default function ExpenseList({
 
                             <div className="flex items-center gap-1.5 text-[11px] text-[#6E7685] dark:text-[#98989D]">
                               <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--ios-accent)' }} />
-                              <span>Effective Nov 1, 2026 · Future dates &amp; Jan 2027+ locked</span>
+                              <span>Effective Nov 1, 2026 — Future dates locked.</span>
                             </div>
 
                             <div className="flex items-center justify-end gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
@@ -786,7 +785,7 @@ export default function ExpenseList({
 
                             {isMonthLocked && (
                               <span
-                                title="January 2027 onwards locked (Read-only)"
+                                title="Locked period (Read-only)"
                                 className="text-[#6E7685]/50 p-1"
                               >
                                 <Lock className="w-3.5 h-3.5" />

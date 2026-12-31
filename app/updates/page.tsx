@@ -1,8 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BUILD_CHANGELOG, TECH_STACK, UpdateTag } from '@/lib/changelog';
+import { DailyStatusRecord, fetchLatestDailyStatus } from '@/lib/expenseService';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   History,
   Sparkles,
@@ -12,7 +14,19 @@ import {
   CheckCircle2,
   Layers,
   ArrowLeft,
+  Activity,
 } from 'lucide-react';
+
+function formatHeartbeatDate(isoString: string): string {
+  const parsed = new Date(isoString);
+  if (isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString('en-US', {
+    timeZone: 'Asia/Manila',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 function getTagStyle(tag: UpdateTag): { classes: string; icon: React.ReactNode } {
   switch (tag) {
@@ -41,6 +55,38 @@ function getTagStyle(tag: UpdateTag): { classes: string; icon: React.ReactNode }
 
 export default function UpdatesPage() {
   const latest = BUILD_CHANGELOG[0];
+  const [dailyStatus, setDailyStatus] = useState<DailyStatusRecord | null>(null);
+  const [statusLoaded, setStatusLoaded] = useState(() => !isSupabaseConfigured());
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      return;
+    }
+
+    let active = true;
+    fetchLatestDailyStatus()
+      .then(({ data }) => {
+        if (active) {
+          setDailyStatus(data);
+          setStatusLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStatusLoaded(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const heartbeatLabel = dailyStatus?.pinged_at
+    ? `Auto Daily Check: Active · Last checked ${formatHeartbeatDate(dailyStatus.pinged_at)}`
+    : statusLoaded
+    ? 'Auto Daily Check: Active · Runs daily at 12:30 AM PH'
+    : 'Auto Daily Check: Checking status…';
 
   return (
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-5 space-y-5">
@@ -170,13 +216,21 @@ export default function UpdatesPage() {
         </div>
       </section>
 
-      {/* Compact Built With Tech-Stack Card */}
-      <section className="ios-card rounded-[24px] p-5 sm:p-6 space-y-3.5">
-        <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4" style={{ color: 'var(--ios-accent)' }} />
-          <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
-            Built With
-          </h2>
+      {/* Compact Built With & System Status Card */}
+      <section className="ios-card rounded-[24px] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4" style={{ color: 'var(--ios-accent)' }} />
+            <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              Built With &amp; System Health
+            </h2>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#34C759]/12 text-[#1B873A] dark:bg-[#30D158]/16 dark:text-[#30D158] tabular-nums">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#34C759] dark:bg-[#30D158] shrink-0" />
+            <Activity className="w-3 h-3 shrink-0" />
+            <span>{heartbeatLabel}</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">

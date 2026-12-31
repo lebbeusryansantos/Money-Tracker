@@ -1,15 +1,21 @@
 import { Category, Expense } from '@/lib/types';
 import {
   CATEGORIES,
-  CUSTOM_WEEKS_SCHEDULE,
-  CustomWeekDefinition,
   formatDate,
   formatMonthKey,
+  formatShortMonthKey,
   getCustomWeekForDate,
+  getMonthWeeks,
   getTodayDateString,
   roundCurrency,
 } from '@/lib/utils';
-import { APP_START_DATE, formatTimeDisplay, isJanuary2027Onwards } from '@/lib/dateUtils';
+import {
+  APP_START_DATE,
+  APP_START_MONTH,
+  formatTimeDisplay,
+  getClientTodayDateISO,
+  getMonthsInRange,
+} from '@/lib/dateUtils';
 import { generateUUID } from '@/lib/types';
 
 export type ExportScope = 'all' | 'month';
@@ -98,8 +104,9 @@ export function buildReportDataset(
   scope: ExportScope,
   selectedMonth: string
 ): ReportDataset {
+  const todayISO = getClientTodayDateISO();
   const validAll = allExpenses.filter(
-    (e) => e.date >= APP_START_DATE && !isJanuary2027Onwards(e.date)
+    (e) => e.date >= APP_START_DATE && e.date <= todayISO
   );
 
   const scopedRaw =
@@ -134,19 +141,28 @@ export function buildReportDataset(
       };
     });
 
-  // Weekly Totals using CUSTOM_WEEKS_SCHEDULE (Nov Week 1–5 + Dec College Week 6/11–10)
-  const targetWeeks: CustomWeekDefinition[] =
-    scope === 'all'
-      ? CUSTOM_WEEKS_SCHEDULE
-      : CUSTOM_WEEKS_SCHEDULE.filter((w) => w.monthGroup === selectedMonth);
+  // Weekly Totals: exact custom/College schedule for Nov–Dec 2026, dynamic Mon–Sun weeks for 2027+
+  const currentMonthKey = todayISO.slice(0, 7);
+  const endMonthKey = currentMonthKey >= APP_START_MONTH ? currentMonthKey : APP_START_MONTH;
+  const targetMonths =
+    scope === 'all' ? getMonthsInRange(APP_START_MONTH, endMonthKey) : [selectedMonth];
 
-  const weeklySourceExpenses = scope === 'all' ? validAll : validAll;
-  const weeklyTotals: WeeklyTotalRow[] = targetWeeks.map((w) => {
-    const weekItems = weeklySourceExpenses.filter(
+  const targetWeeks = targetMonths.flatMap((monthKey) => {
+    const weeks = getMonthWeeks(monthKey);
+    const isDynamic2027Plus = monthKey >= '2027-01';
+    const shortMonth = isDynamic2027Plus ? formatShortMonthKey(monthKey) : '';
+    return weeks.map((w) => ({
+      ...w,
+      label: scope === 'all' && isDynamic2027Plus ? `${shortMonth} · ${w.label}` : w.label,
+    }));
+  });
+
+  const weeklyTotals: WeeklyTotalRow[] = targetWeeks.map((w, idx) => {
+    const weekItems = validAll.filter(
       (e) => e.date >= w.startDate && e.date <= w.endDate
     );
     return {
-      weekIndex: w.weekIndex,
+      weekIndex: idx + 1,
       label: w.label,
       dateRange: w.dateRange,
       startDate: w.startDate,
@@ -221,7 +237,7 @@ export function buildReportDataset(
 export async function exportToPDF(
   allExpenses: Expense[],
   scope: ExportScope = 'all',
-  selectedMonth = '2026-12'
+  selectedMonth = getTodayDateString().slice(0, 7)
 ): Promise<void> {
   const report = buildReportDataset(allExpenses, scope, selectedMonth);
 
@@ -368,7 +384,7 @@ export async function exportToPDF(
   autoTable(doc, {
     startY: cursorY + 8,
     margin: { left: marginX, right: marginX },
-    head: [['Date', 'Day', 'Custom Week', 'Entries', 'Daily Subtotal']],
+    head: [['Date', 'Day', 'Week', 'Entries', 'Daily Subtotal']],
     body: report.dailyTotals.map((d) => [
       d.date,
       d.dayOfWeek,
@@ -504,7 +520,7 @@ export async function exportToPDF(
 export async function exportToExcel(
   allExpenses: Expense[],
   scope: ExportScope = 'all',
-  selectedMonth = '2026-12'
+  selectedMonth = getTodayDateString().slice(0, 7)
 ): Promise<void> {
   const report = buildReportDataset(allExpenses, scope, selectedMonth);
   const XLSX = await import('xlsx');
@@ -513,7 +529,7 @@ export async function exportToExcel(
 
   // Sheet 1: Transactions
   const txRows: (string | number)[][] = [
-    ['Date', 'Time', 'Custom Week', 'Category', 'Description', 'Amount (PHP)'],
+    ['Date', 'Time', 'Week', 'Category', 'Description', 'Amount (PHP)'],
     ...report.transactions.map((exp) => {
       const week = getCustomWeekForDate(exp.date);
       return [
@@ -540,7 +556,7 @@ export async function exportToExcel(
 
   // Sheet 2: Daily Totals
   const dailyRows: (string | number)[][] = [
-    ['Date', 'Day', 'Custom Week', 'Entry Count', 'Daily Total (PHP)'],
+    ['Date', 'Day', 'Week', 'Entry Count', 'Daily Total (PHP)'],
     ...report.dailyTotals.map((d) => [
       d.date,
       d.dayOfWeek,
@@ -687,7 +703,8 @@ export async function parseExcel(buffer: ArrayBuffer): Promise<Expense[]> {
     }
 
     const date = normalizeExcelDate(rawDate);
-    if (!date || date < APP_START_DATE || isJanuary2027Onwards(date)) {
+    const todayISO = getClientTodayDateISO();
+    if (!date || date < APP_START_DATE || date > todayISO) {
       continue;
     }
 
@@ -719,7 +736,7 @@ export async function parseExcel(buffer: ArrayBuffer): Promise<Expense[]> {
 
   if (results.length === 0) {
     throw new Error(
-      'No valid expenses (dated Nov 1, 2026 – Dec 31, 2026) found in the Excel file.'
+      'No valid expenses (dated Nov 1, 2026 – today) found in the Excel file.'
     );
   }
 

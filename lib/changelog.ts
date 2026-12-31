@@ -11,6 +11,20 @@ export interface BuildUpdate {
 
 export const BUILD_CHANGELOG: BuildUpdate[] = [
   {
+    version: 'v2.6',
+    date: 'Dec 31, 2026',
+    title: '2027 Auto-Unlock & Automated Daily Keep-Alive',
+    summary:
+      'Permanently removed hardcoded 2027 year locks so new days and months unlock automatically at midnight, and added a daily Vercel Cron keep-alive & No-Spend Day tracker.',
+    tag: 'Engine',
+    highlights: [
+      'Unlocked January 1, 2027 onward with one dynamic boundary (Nov 1, 2026 through today), keeping future dates and future months strictly locked.',
+      'Generated automatic Monday–Sunday calendar weeks for 2027+ across weekly subtotals, transaction tags, /stats, and PDF/Excel reports while preserving Nov–Dec 2026 College Term schedules.',
+      'Added /api/cron/daily-pulse scheduled daily at 12:30 AM PH (16:30 UTC) to record daily summaries in public.daily_status and keep Supabase permanently active.',
+      'Surfaced dynamic month scopes, No-Spend Days stats, and live Auto Daily Check heartbeat status on /stats and /updates without inserting fake ₱0 rows.',
+    ],
+  },
+  {
     version: 'v2.5',
     date: 'Dec 17, 2026',
     title: 'Statistics Hub, PDF/Excel Reports & Build Log',
@@ -98,5 +112,5 @@ export const TECH_STACK = [
   { name: 'Tailwind CSS 4', role: 'Frosted Glass Design System' },
   { name: 'Supabase', role: 'Postgres & Realtime Sync' },
   { name: 'jsPDF + SheetJS', role: 'PDF & Multi-Sheet Excel' },
-  { name: 'Vercel', role: 'Edge Deployment' },
+  { name: 'Vercel', role: 'Edge Deployment & Daily Cron' },
 ];

@@ -177,3 +177,33 @@ export async function clearAllExpensesInCloud(): Promise<ServiceResult<boolean>>
 
 // Backward-compatible alias
 export const clearAllUserExpensesInCloud = clearAllExpensesInCloud;
+
+export interface DailyStatusRecord {
+  date: string;
+  status: 'no_spend' | 'spent' | string;
+  total_spent: number;
+  tx_count: number;
+  pinged_at: string;
+}
+
+/**
+ * Fetches the most recent daily keep-alive heartbeat row from public.daily_status.
+ */
+export async function fetchLatestDailyStatus(): Promise<ServiceResult<DailyStatusRecord | null>> {
+  try {
+    const { data, error } = await supabase
+      .from('daily_status')
+      .select('date, status, total_spent, tx_count, pinged_at')
+      .order('pinged_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: toServiceError(error) };
+    }
+
+    return { data: (data as DailyStatusRecord | null) ?? null, error: null };
+  } catch (err: unknown) {
+    return { data: null, error: toServiceError(err) };
+  }
+}

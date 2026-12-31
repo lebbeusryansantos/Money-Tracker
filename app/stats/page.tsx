@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useExpenses } from '@/components/ExpensesProvider';
 import { Category, Expense } from '@/lib/types';
 import {
@@ -8,10 +8,20 @@ import {
   CATEGORY_CONFIG,
   formatCurrency,
   formatDate,
+  formatMonthKey,
+  formatShortMonthKey,
   getCustomWeekForDate,
+  getDaysInMonth,
   roundCurrency,
 } from '@/lib/utils';
-import { APP_START_DATE, formatTimeDisplay, isJanuary2027Onwards } from '@/lib/dateUtils';
+import {
+  APP_START_DATE,
+  countDaysInclusive,
+  formatTimeDisplay,
+  shiftDateISO,
+} from '@/lib/dateUtils';
+import { DailyStatusRecord, fetchLatestDailyStatus } from '@/lib/expenseService';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   Trophy,
   Flame,
@@ -31,9 +41,22 @@ import {
   BarChart3,
   Loader2,
   Award,
+  Leaf,
+  Activity,
 } from 'lucide-react';
 
-type StatsScope = 'all' | '2026-12' | '2026-11';
+type StatsScope = 'all' | string;
+
+function formatHeartbeatDate(isoString: string): string {
+  const parsed = new Date(isoString);
+  if (isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString('en-US', {
+    timeZone: 'Asia/Manila',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 function getCategoryIcon(cat: Category, sizeClass = 'w-4 h-4') {
   switch (cat) {
@@ -67,21 +90,101 @@ function formatDateAndTime(exp: Expense): string {
 }
 
 export default function StatisticsPage() {
-  const { expenses, isLoadingExpenses } = useExpenses();
+  const { expenses, isLoadingExpenses, availableMonths, todayDate } = useExpenses();
 
   const [scope, setScope] = useState<StatsScope>('all');
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [dailyStatus, setDailyStatus] = useState<DailyStatusRecord | null>(null);
+  const [statusLoaded, setStatusLoaded] = useState(() => !isSupabaseConfigured());
 
-  // Filtered expenses by active scope (strictly Nov 1, 2026 – Dec 31, 2026)
+  // Fetch latest daily keep-alive heartbeat from public.daily_status
+  useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      return;
+    }
+
+    let active = true;
+    fetchLatestDailyStatus()
+      .then(({ data }) => {
+        if (active) {
+          setDailyStatus(data);
+          setStatusLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStatusLoaded(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Dynamic month scope options (All Time + every month from Nov 2026 through current month)
+  const scopeOptions = useMemo(() => {
+    return [
+      { id: 'all', label: 'All Time' },
+      ...availableMonths.map((monthKey) => ({
+        id: monthKey,
+        label: formatShortMonthKey(monthKey),
+      })),
+    ];
+  }, [availableMonths]);
+
+  // Filtered expenses by active scope (2026-11-01 <= date <= todayDate)
   const scopedExpenses = useMemo(() => {
     return expenses.filter((e) => {
-      if (e.date < APP_START_DATE || isJanuary2027Onwards(e.date)) return false;
+      if (e.date < APP_START_DATE || e.date > todayDate) return false;
       if (scope === 'all') return true;
       return e.date.startsWith(scope);
     });
-  }, [expenses, scope]);
+  }, [expenses, scope, todayDate]);
+
+  // Dynamic No-Spend Days calculation (completed elapsed days from 2026-11-01 up to yesterday)
+  const noSpendStats = useMemo(() => {
+    const yesterdayISO = shiftDateISO(todayDate, -1);
+    let windowStart = APP_START_DATE;
+    let windowEnd = yesterdayISO;
+
+    if (scope !== 'all') {
+      const monthStart = `${scope}-01`;
+      const monthEnd = `${scope}-${String(getDaysInMonth(scope)).padStart(2, '0')}`;
+      windowStart = monthStart < APP_START_DATE ? APP_START_DATE : monthStart;
+      windowEnd = monthEnd < yesterdayISO ? monthEnd : yesterdayISO;
+    }
+
+    const elapsedDays = countDaysInclusive(windowStart, windowEnd);
+    if (elapsedDays <= 0) {
+      return {
+        noSpendDays: 0,
+        elapsedDays: 0,
+        spentDays: 0,
+        percentage: 0,
+      };
+    }
+
+    const spentDates = new Set<string>();
+    for (const exp of scopedExpenses) {
+      if (exp.amount > 0 && exp.date >= windowStart && exp.date <= windowEnd) {
+        spentDates.add(exp.date);
+      }
+    }
+
+    const spentDays = spentDates.size;
+    const noSpendDays = Math.max(0, elapsedDays - spentDays);
+    const percentage = Math.round((noSpendDays / elapsedDays) * 100);
+
+    return {
+      noSpendDays,
+      elapsedDays,
+      spentDays,
+      percentage,
+    };
+  }, [scopedExpenses, scope, todayDate]);
 
   const totalSpend = useMemo(
     () => roundCurrency(scopedExpenses.reduce((sum, e) => sum + e.amount, 0)),
@@ -208,68 +311,85 @@ export default function StatisticsPage() {
   );
 
   const scopeTitle =
-    scope === 'all'
-      ? 'All Time (Since Nov 1, 2026)'
-      : scope === '2026-12'
-      ? 'December 2026'
-      : 'November 2026';
+    scope === 'all' ? 'All Time (Since Nov 1, 2026)' : formatMonthKey(scope);
+
+  const heartbeatLabel = dailyStatus?.pinged_at
+    ? `Auto Daily Check: Active · Last checked ${formatHeartbeatDate(dailyStatus.pinged_at)}`
+    : statusLoaded
+    ? 'Auto Daily Check: Active · Runs daily at 12:30 AM PH'
+    : 'Auto Daily Check: Checking status…';
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-      {/* Page Hero Header & Scope Switcher */}
+      {/* Page Hero Header & Dynamic Scope Switcher */}
       <section className="ios-wallet-card rounded-[24px] ring-1 ring-inset ring-white/25 p-5 sm:p-6 text-white relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 -right-14 w-56 h-56 rounded-full bg-white/[0.14] blur-3xl"
         />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-white/85">
-              <BarChart3 className="w-4 h-4" />
-              <span>Spending Analytics &amp; Rankings</span>
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-white/85">
+                <BarChart3 className="w-4 h-4" />
+                <span>Spending Analytics &amp; Rankings</span>
+              </div>
+              <h1 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.03em] leading-tight">
+                Statistics
+              </h1>
+              <p className="text-[13px] font-medium text-white/85 tabular-nums">
+                {scopeTitle} · {scopedExpenses.length}{' '}
+                {scopedExpenses.length === 1 ? 'transaction' : 'transactions'} ·{' '}
+                <span className="font-bold text-white">{formatCurrency(totalSpend)}</span>
+              </p>
             </div>
-            <h1 className="text-[24px] sm:text-[30px] font-bold tracking-[-0.03em] leading-tight">
-              Statistics
-            </h1>
-            <p className="text-[13px] font-medium text-white/85 tabular-nums">
-              {scopeTitle} · {scopedExpenses.length}{' '}
-              {scopedExpenses.length === 1 ? 'transaction' : 'transactions'} ·{' '}
-              <span className="font-bold text-white">{formatCurrency(totalSpend)}</span>
-            </p>
+
+            {/* Dynamic Scrollable Scope Switcher (All Time + Nov 2026 through Current Month) */}
+            <div
+              role="tablist"
+              aria-label="Statistics time scope"
+              className="flex items-center gap-1 p-1 rounded-[14px] bg-white/[0.18] backdrop-blur-md ring-1 ring-inset ring-white/20 overflow-x-auto no-scrollbar max-w-full"
+            >
+              {scopeOptions.map((opt) => {
+                const active = scope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setScope(opt.id)}
+                    className={`px-3 py-1.5 rounded-[10px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                      active
+                        ? 'bg-white text-[#1D1D1F] shadow-sm'
+                        : 'text-white/85 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* 3-Way Scope Switcher */}
-          <div
-            role="tablist"
-            aria-label="Statistics time scope"
-            className="inline-grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-white/[0.18] backdrop-blur-md ring-1 ring-inset ring-white/20 shrink-0"
-          >
-            {(
-              [
-                { id: 'all', label: 'All Time' },
-                { id: '2026-12', label: 'Dec 2026' },
-                { id: '2026-11', label: 'Nov 2026' },
-              ] as const
-            ).map((opt) => {
-              const active = scope === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setScope(opt.id)}
-                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                    active
-                      ? 'bg-white text-[#1D1D1F] shadow-sm'
-                      : 'text-white/85 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+          {/* Subtle Live Keep-Alive Heartbeat Status & No-Spend Pill */}
+          <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-medium text-white/85">
+            <div className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#30D158] shadow-[0_0_8px_rgba(48,209,88,0.85)] shrink-0" />
+              <Activity className="w-3.5 h-3.5 opacity-85 shrink-0" />
+              <span className="tabular-nums">{heartbeatLabel}</span>
+            </div>
+
+            {noSpendStats.elapsedDays > 0 && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.16] ring-1 ring-inset ring-white/20 text-white tabular-nums">
+                <Leaf className="w-3 h-3 text-[#30D158] shrink-0" />
+                <span>
+                  {noSpendStats.noSpendDays} No-Spend{' '}
+                  {noSpendStats.noSpendDays === 1 ? 'Day' : 'Days'} ({noSpendStats.percentage}%)
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -280,7 +400,7 @@ export default function StatisticsPage() {
           <span>Calculating spending statistics…</span>
         </div>
       ) : scopedExpenses.length === 0 ? (
-        <div className="ios-card rounded-[24px] p-10 text-center space-y-2">
+        <div className="ios-card rounded-[24px] p-10 text-center space-y-3">
           <div className="ios-subtle w-12 h-12 rounded-[16px] flex items-center justify-center mx-auto text-[#6E7685]">
             <BarChart3 className="w-5 h-5" />
           </div>
@@ -288,13 +408,17 @@ export default function StatisticsPage() {
             No expenses in {scopeTitle}
           </h2>
           <p className="text-[13px] text-[#6E7685] dark:text-[#98989D]">
-            Log transactions in the Tracker tab or switch time scopes above.
+            {noSpendStats.elapsedDays > 0
+              ? `${noSpendStats.noSpendDays} of ${noSpendStats.elapsedDays} completed ${
+                  noSpendStats.elapsedDays === 1 ? 'day' : 'days'
+                } (${noSpendStats.percentage}%) recorded as No-Spend.`
+              : 'Log transactions in the Tracker tab or switch time scopes above.'}
           </p>
         </div>
       ) : (
         <>
-          {/* Section 1: Top Spending Records (3 Bento Highlight Cards) */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {/* Section 1: Top Spending Records + No-Spend Days (4 Bento Highlight Cards) */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {/* Card 1: Most Expensive Expense */}
             <div className="ios-card rounded-[24px] p-5 sm:p-6 flex flex-col justify-between gap-3.5">
               <div className="flex items-center justify-between gap-2">
@@ -412,6 +536,43 @@ export default function StatisticsPage() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Card 4: No-Spend Days */}
+            <div className="ios-card rounded-[24px] p-5 sm:p-6 flex flex-col justify-between gap-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-[#6E7685] dark:text-[#98989D]">
+                  No-Spend Days
+                </span>
+                <div className="w-9 h-9 rounded-[11px] bg-[#34C759]/14 text-[#1B873A] dark:text-[#30D158] flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[26px] sm:text-[28px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums leading-none">
+                    {noSpendStats.noSpendDays}
+                  </span>
+                  <span className="text-[13px] font-semibold text-[#6E7685] dark:text-[#98989D]">
+                    {noSpendStats.noSpendDays === 1 ? 'day' : 'days'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[#34C759]/14 text-[#1B873A] dark:text-[#30D158] tabular-nums">
+                    {noSpendStats.percentage}% of elapsed
+                  </span>
+                </div>
+
+                <div className="text-[12px] font-medium text-[#6E7685] dark:text-[#98989D] tabular-nums">
+                  {noSpendStats.elapsedDays > 0
+                    ? `Out of ${noSpendStats.elapsedDays} completed ${
+                        noSpendStats.elapsedDays === 1 ? 'day' : 'days'
+                      }`
+                    : 'Starts after first completed day'}
+                </div>
+              </div>
             </div>
           </section>
 

@@ -19,11 +19,10 @@ import {
 import {
   getClientTodayDateISO,
   getMillisecondsUntilMidnight,
+  getMonthsInRange,
   isFutureDate,
-  isJanuary2027Onwards,
   APP_START_DATE,
   APP_START_MONTH,
-  MAX_ALLOWED_MONTH,
 } from '@/lib/dateUtils';
 import { checkExpensePermission } from '@/lib/auth';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
@@ -96,7 +95,6 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const m = getClientTodayDateISO().slice(0, 7);
     if (m < APP_START_MONTH) return APP_START_MONTH;
-    if (m > MAX_ALLOWED_MONTH) return MAX_ALLOWED_MONTH;
     return m;
   });
   const [toastMessage, setToastMessage] = useState<{
@@ -473,14 +471,6 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      if (isJanuary2027Onwards(newExpData.date)) {
-        showToast(
-          'January 2027 onwards is strictly locked (Read-Only). No logging permitted.',
-          'error'
-        );
-        return;
-      }
-
       if (isFutureDate(newExpData.date, todayDate)) {
         showToast('Rejected: Cannot log expenses for future dates.', 'error');
         return;
@@ -546,14 +536,6 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       if (updated.date < APP_START_DATE) {
         showToast(
           'Effective November 1, 2026 — Expense logging starts from Nov 1, 2026 onward.',
-          'error'
-        );
-        return;
-      }
-
-      if (isJanuary2027Onwards(updated.date)) {
-        showToast(
-          'January 2027 onwards is strictly locked (Read-Only). Editing disabled.',
           'error'
         );
         return;
@@ -632,14 +614,6 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       const target = expenses.find((e) => e.id === id);
       if (!target) return;
 
-      if (isJanuary2027Onwards(target.date)) {
-        showToast(
-          'January 2027 onwards is strictly locked (Read-Only). Deletion disabled.',
-          'error'
-        );
-        return;
-      }
-
       const perm = checkExpensePermission(target, 'delete');
       if (!perm.allowed) {
         showToast(perm.reason || 'Unauthorized to delete this expense.', 'error');
@@ -708,7 +682,7 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
         }
 
         const prepared = imported
-          .filter((item) => item.date >= APP_START_DATE && !isJanuary2027Onwards(item.date))
+          .filter((item) => item.date >= APP_START_DATE && item.date <= todayDate)
           .map((item) => ({
             ...item,
             id: item.id && item.id.length === 36 ? item.id : generateUUID(),
@@ -743,7 +717,7 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
         setIsLoadingExpenses(false);
       }
     },
-    [showToast]
+    [showToast, todayDate]
   );
 
   // Reset to initial mock data (November 2026 Google Sheet) in Supabase Cloud
@@ -799,19 +773,21 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
     }
   }, [showToast]);
 
-  // Unique available months (Strictly Nov 1, 2026 through Dec 2026)
+  // Dynamic available months (Nov 1, 2026 through current real-world month, newest first)
   const availableMonths = useMemo(() => {
-    const monthSet = new Set<string>([APP_START_MONTH, MAX_ALLOWED_MONTH]);
+    const currentMonth = todayDate.slice(0, 7);
+    const endMonth = currentMonth >= APP_START_MONTH ? currentMonth : APP_START_MONTH;
+    const monthSet = new Set<string>(getMonthsInRange(APP_START_MONTH, endMonth));
     for (const exp of expenses) {
-      if (exp.date >= APP_START_DATE && !isJanuary2027Onwards(exp.date)) {
+      if (exp.date >= APP_START_DATE && exp.date <= todayDate) {
         monthSet.add(exp.date.slice(0, 7));
       }
     }
     return Array.from(monthSet)
-      .filter((m) => m >= APP_START_MONTH && m <= MAX_ALLOWED_MONTH)
+      .filter((m) => m >= APP_START_MONTH && m <= endMonth)
       .sort()
       .reverse();
-  }, [expenses]);
+  }, [expenses, todayDate]);
 
   const monthSummary = useMemo(() => {
     return calculateMonthSummary(expenses, selectedMonth, todayDate);

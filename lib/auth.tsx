@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext } from 'react';
 import { Expense, UserProfile } from './types';
-import { isRecordEditable, isJanuary2027Onwards, APP_START_DATE } from './dateUtils';
+import { isRecordEditable, APP_START_DATE } from './dateUtils';
 
 export interface AuthContextType {
   currentUser: UserProfile;
@@ -72,15 +72,6 @@ export function checkExpensePermission(
     return {
       allowed: false,
       reason: 'Records before November 1, 2026 are outside the active tracking period (Read-Only).',
-    };
-  }
-
-  if (isJanuary2027Onwards(expense.date)) {
-    return {
-      allowed: false,
-      reason: `January 2027 onwards is strictly locked (Read-Only) and cannot be ${
-        action === 'delete' ? 'deleted' : 'modified'
-      }.`,
     };
   }
 

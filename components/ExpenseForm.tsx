@@ -22,7 +22,8 @@ import {
   getMillisecondsUntilMidnight,
   getCurrentTimeHHMM,
   formatTimeDisplay,
-  isJanuary2027Onwards,
+  isPeriodLocked,
+  isFutureDate,
   APP_START_DATE,
 } from '@/lib/dateUtils';
 import {
@@ -114,13 +115,14 @@ export default function ExpenseForm({
   onAddExpense,
   onInstantToast,
   currentDateISO,
-  selectedMonth = '2026-12',
+  selectedMonth,
   isOpen = true,
   onToggleOpen,
 }: ExpenseFormProps) {
-  const isMonthLocked = isJanuary2027Onwards(selectedMonth);
   const activeDate = currentDateISO || getClientTodayDateISO();
   const effectiveMaxDate = getEffectiveMaxDate(activeDate);
+  const effectiveSelectedMonth = selectedMonth || activeDate.slice(0, 7);
+  const isMonthLocked = isPeriodLocked(effectiveSelectedMonth, activeDate.slice(0, 7));
 
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -334,9 +336,9 @@ export default function ExpenseForm({
 
   // Core submit handler with strict validation & clean reset
   const submitExpense = () => {
-    if (isMonthLocked || isJanuary2027Onwards(date)) {
+    if (isMonthLocked || isFutureDate(date, effectiveMaxDate)) {
       if (onInstantToast) {
-        onInstantToast('January 2027 onwards is strictly locked. No logging permitted.');
+        onInstantToast('Future dates beyond today are strictly locked.');
       }
       return;
     }
@@ -390,7 +392,7 @@ export default function ExpenseForm({
   const handlePresetClick = (preset: PresetExpense) => {
     if (isMonthLocked) {
       if (onInstantToast) {
-        onInstantToast('January 2027 onwards is strictly locked. Button access disabled.');
+        onInstantToast('This period is locked (Read-only). Logging is disabled.');
       }
       return;
     }
@@ -504,12 +506,12 @@ export default function ExpenseForm({
 
       {/* Form Body with Generous Padding */}
       <div className="p-5 sm:p-6 space-y-4">
-        {/* January 2027 Strict Lockdown Notice */}
+        {/* Locked Period Notice */}
         {isMonthLocked && (
           <div className="p-3.5 rounded-[14px] bg-[#FF9500]/12 dark:bg-[#FF9F0A]/16 flex items-center gap-2.5 text-[13px] text-[#B86800] dark:text-[#FF9F0A]">
             <Lock className="w-4 h-4 shrink-0" />
             <span className="font-semibold">
-              January 2027 onwards is strictly locked (Read-only). Logging and editing are disabled.
+              This period is locked (Read-only). Future dates beyond today cannot be logged.
             </span>
           </div>
         )}
@@ -852,7 +854,7 @@ export default function ExpenseForm({
               ) : isMonthLocked ? (
                 <>
                   <Lock className="w-4 h-4" />
-                  <span>January 2027 Onwards Locked</span>
+                  <span>Future Period Locked</span>
                 </>
               ) : (
                 <>
@@ -867,7 +869,7 @@ export default function ExpenseForm({
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#6E7685] dark:text-[#98989D] text-center">
               <Info className="w-3 h-3 shrink-0" style={{ color: 'var(--ios-accent)' }} />
-              <span>Effective Nov 1, 2026 · Future dates &amp; Jan 2027+ locked</span>
+              <span>Effective Nov 1, 2026 — Future dates locked.</span>
             </p>
           </div>
         </form>
